@@ -1,0 +1,2524 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>India Equity Reports — MF &amp; NSE Delivery Suite</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="India Equity" />
+  <meta name="application-name" content="India Equity Reports" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Crect x='96' y='288' width='68' height='128' rx='18' fill='%23c7d2fe'/%3E%3Crect x='222' y='204' width='68' height='212' rx='18' fill='%23ffffff'/%3E%3Crect x='348' y='116' width='68' height='300' rx='18' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Crect x='96' y='288' width='68' height='128' rx='18' fill='%23c7d2fe'/%3E%3Crect x='222' y='204' width='68' height='212' rx='18' fill='%23ffffff'/%3E%3Crect x='348' y='116' width='68' height='300' rx='18' fill='%2334d399'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .tab-btn[aria-selected="true"] {
+      border-bottom-width: 2px;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbars for tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased transition-colors duration-200">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">India Equity Reports</h1>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="freshness-label">Live Fetch: Dec 26, 2026 · NSE: Dec 11–24, 2026</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-refresh-data" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+          <i id="icon-refresh" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Refresh Data</span>
+        </button>
+        <button id="btn-open-source-data" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          <span>Source Data</span>
+        </button>
+        <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export CSV</span>
+        </button>
+        <label for="input-import-json" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          <span>Import JSON</span>
+        </label>
+        <input id="input-import-json" type="file" accept=".json" class="hidden" />
+        <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar -mb-px" role="tablist" aria-label="Equity Reports">
+        <button type="button" role="tab" id="tab-cross_match" data-tab="cross_match" aria-selected="true"
+          class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-indigo-600 text-indigo-600 dark:text-indigo-400 transition">
+          MF vs Delivery Position Report
+        </button>
+        <button type="button" role="tab" id="tab-nse_delivery" data-tab="nse_delivery" aria-selected="false"
+          class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+          NSE Delivery Position Analysis
+        </button>
+        <button type="button" role="tab" id="tab-current_mf" data-tab="current_mf" aria-selected="false"
+          class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition">
+          Current MF Analysis
+        </button>
+        <button type="button" role="tab" id="tab-corp_actions" data-tab="corp_actions" aria-selected="false"
+          class="tab-btn whitespace-nowrap px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition inline-flex items-center gap-1.5">
+          <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+          <span>Corporate Actions</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-6">
+    <!-- Toast Container -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 transition"></div>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: MF vs Delivery Position Report                    -->
+    <!-- ========================================================= -->
+    <section id="view-cross_match" class="space-y-6">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">NSE Candidate Pool</div>
+          <div id="kpi-pool" class="mt-1 text-2xl font-bold tabular-nums text-slate-900 dark:text-white">9</div>
+          <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">From Nifty 500 EQ screen</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Exact Matches</div>
+          <div id="kpi-exact" class="mt-1 text-2xl font-bold tabular-nums text-slate-700 dark:text-slate-300">0</div>
+          <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">NSE Pool ∩ MF Top-15</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-emerald-200 dark:border-emerald-900/70 p-4 shadow-sm">
+          <div class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Close Matches</div>
+          <div id="kpi-close" class="mt-1 text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">1</div>
+          <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">All 5 rules met (5d WMA &gt; 1.0x)</div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-amber-200 dark:border-amber-900/70 p-4 shadow-sm">
+          <div class="text-xs font-medium text-amber-700 dark:text-amber-400">Loosened Matches</div>
+          <div id="kpi-loosened" class="mt-1 text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">2</div>
+          <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">All 3 rules met (Simple avg &gt; 1.0x)</div>
+        </div>
+      </div>
+
+      <!-- Upfront Active Rules Card -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-indigo-200/80 dark:border-indigo-900/70 shadow-sm overflow-hidden">
+        <button id="btn-toggle-rules" type="button" class="w-full px-4 sm:px-5 py-3 flex items-center justify-between text-left bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition">
+          <div class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+            <span class="text-sm font-semibold text-indigo-950 dark:text-indigo-100">Active Screening Rules (Always Displayed Upfront)</span>
+          </div>
+          <span id="rules-chevron" class="text-xs font-medium text-indigo-600 dark:text-indigo-400">Hide</span>
+        </button>
+        <div id="rules-body" class="px-4 sm:px-5 py-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed border-t border-indigo-100 dark:border-indigo-900/50">
+          <div class="space-y-1.5">
+            <div class="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-slate-500"></span>Pool &amp; Exact Matches
+            </div>
+            <p class="text-slate-600 dark:text-slate-300"><strong>Strict Pool:</strong> Every outcome share must appear in the final standalone <em>NSE Delivery Position Analysis</em> report (no MF-only or outside Nifty 500 stocks).</p>
+            <p class="text-slate-600 dark:text-slate-300"><strong>Exact Match:</strong> Present in both the NSE Delivery Position Analysis report and the Current MF Analysis Top-15 table.</p>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>Close Matches (All 5 Rules)
+            </div>
+            <ul class="space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li><strong>R1:</strong> Last 5d delivery-weighted avg price (VWAP) &gt; First 5d.</li>
+              <li><strong>R2:</strong> Last 5d <strong>WMA</strong> delivery qty (weights 1,2,3,4,5) &gt; First 5d WMA (&gt;1.0x).</li>
+              <li><strong>R3:</strong> &ge;1.0% holding in an individual top-ranked MF.</li>
+              <li><strong>R4:</strong> Streak &ge;7/10 trading days &amp; &ge;3/5 of last 5 days meeting R5.</li>
+              <li><strong>R5:</strong> Daily delivery &gt;55% on streak days &amp; 10d weighted avg &gt;55%.</li>
+            </ul>
+          </div>
+          <div class="space-y-1.5">
+            <div class="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>Loosened Matches (All 3 Rules)
+            </div>
+            <ul class="space-y-1 text-slate-600 dark:text-slate-300 list-disc pl-4">
+              <li><strong>L1:</strong> Last 5d VWAP &gt; First 5d AND Last 5d <strong>simple avg</strong> daily delivery vol &gt; First 5d (&gt;1.0x, no WMA).</li>
+              <li><strong>L2:</strong> &ge;1.0% holding in an individual top-ranked MF.</li>
+              <li><strong>L3:</strong> Daily delivery streak &gt;50% &amp; 10d weighted avg delivery &gt;50%.</li>
+              <li>Explicitly displays every missed Close-Match rule &amp; actual value.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 1: Exact Matches -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">1. Exact Matches</h2>
+          <span id="badge-exact-count" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">0 exact matches</span>
+        </div>
+        <div id="exact-matches-container" class="p-4 sm:p-5 text-xs text-slate-600 dark:text-slate-300">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Section 2: Close Matches -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">2. Close Matches (All 5 Rules Met)</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Sorted descending by 5d WMA Vol Ratio · Click any row for 10-day delivery charts &amp; rule audit</p>
+          </div>
+          <span id="badge-close-count" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">1 match</span>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2.5 px-4 font-semibold">Share (Cap)</th>
+                <th class="py-2.5 px-3 font-semibold">Core Business</th>
+                <th class="py-2.5 px-3 font-semibold text-right">5d WMA Ratio</th>
+                <th class="py-2.5 px-3 font-semibold text-right">10d Deliv % (Streak)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">VWAP (First 5d &rarr; Last 5d)</th>
+                <th class="py-2.5 px-4 font-semibold">Top MF Holding</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-close-matches" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 3: Loosened Matches -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">3. Loosened Matches (All 3 Rules Met)</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Sorted descending by 5d Simple Avg Vol Ratio · Shows exact missed Close-Match rules</p>
+          </div>
+          <span id="badge-loosened-count" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">2 matches</span>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2.5 px-4 font-semibold">Share (Cap)</th>
+                <th class="py-2.5 px-3 font-semibold">Core Business</th>
+                <th class="py-2.5 px-3 font-semibold text-right">5d Avg Ratio</th>
+                <th class="py-2.5 px-3 font-semibold text-right">10d Deliv % (Streak)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">VWAP (First 5d &rarr; Last 5d)</th>
+                <th class="py-2.5 px-4 font-semibold">Missed Close-Match Rules</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-loosened-matches" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Section 4: Grouped MF Standing Summary -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">4. MF Standing Summary</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Grouped by Close Match first, then Loosened Match (holding MF, weight %, star rating, 3Y &amp; 5Y CAGR, contribution score)</p>
+        </div>
+        <div id="mf-standing-summary" class="p-4 sm:p-5 space-y-4 text-xs sm:text-sm"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: NSE Delivery Position Analysis                    -->
+    <!-- ========================================================= -->
+    <section id="view-nse_delivery" class="hidden space-y-5">
+      <!-- Toolbar -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="nse-cap-filters">
+          <button type="button" data-cap="All" class="cap-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All Caps (9)</button>
+          <button type="button" data-cap="Large" class="cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Large</button>
+          <button type="button" data-cap="Mid" class="cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mid</button>
+          <button type="button" data-cap="Small" class="cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Small</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-52">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="nse-search" type="text" placeholder="Filter stock or sector..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="nse-sort" class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="vol_ratio">Sort: 5d Vol Ratio</option>
+            <option value="wma_ratio">Sort: 5d WMA Ratio</option>
+            <option value="deliv_pct_10">Sort: 10d Avg Deliv %</option>
+            <option value="deliv_val_cr">Sort: 10d Deliv Value</option>
+            <option value="l5_chg">Sort: Last 5d Price %</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Standalone Rules Strip -->
+      <div class="text-xs text-slate-600 dark:text-slate-400 bg-slate-100/80 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-2.5 flex flex-wrap gap-x-4 gap-y-1">
+        <span><strong>Universe:</strong> Nifty 500 EQ (Dec 11–24, 2026)</span>
+        <span><strong>Streak:</strong> &ge;8/10 days &ge;50% deliv</span>
+        <span><strong>Liquidity:</strong> &ge;&#8377;100 Cr 10d deliv</span>
+        <span><strong>Vol Floor:</strong> 5d Ratio &ge;0.5x</span>
+        <span><strong>Price:</strong> Last 5d &gt;0% &amp; 10d &gt;0%</span>
+      </div>
+
+      <!-- NSE Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2.5 px-4 font-semibold">Stock (Cap)</th>
+                <th class="py-2.5 px-3 font-semibold">Core Business</th>
+                <th class="py-2.5 px-3 font-semibold text-right">5d Vol Ratio</th>
+                <th class="py-2.5 px-3 font-semibold text-right">10d Avg Deliv %</th>
+                <th class="py-2.5 px-3 font-semibold text-right">10d Val</th>
+                <th class="py-2.5 px-3 font-semibold text-right">First 5d Close</th>
+                <th class="py-2.5 px-4 font-semibold text-right">Last 5d Close</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-nse-delivery" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- NSE Visual Chart -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Delivery Volume Momentum: Simple 5d Ratio vs 5d WMA Ratio</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Dashed reference at 1.0x marks accelerating delivery accumulation in the last 5 sessions</p>
+          </div>
+        </div>
+        <div class="relative h-72">
+          <canvas id="chart-nse-ratios"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: Current MF Analysis                               -->
+    <!-- ========================================================= -->
+    <section id="view-current_mf" class="hidden space-y-5">
+      <!-- Toolbar -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="mf-cap-filters">
+          <button type="button" data-cap="All" class="mf-cap-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All Caps (15)</button>
+          <button type="button" data-cap="Large" class="mf-cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Large</button>
+          <button type="button" data-cap="Mid" class="mf-cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Mid</button>
+          <button type="button" data-cap="Small" class="mf-cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Small</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="relative flex-1 sm:w-56">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="mf-search" type="text" placeholder="Filter stock, sector, or MF..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <select id="mf-sort" class="px-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="score">Sort: Contribution Score</option>
+            <option value="rating">Sort: 1–10 Rating</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- MF Unified Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2.5 px-4 font-semibold">Stock (Cap &middot; Rating)</th>
+                <th class="py-2.5 px-3 font-semibold">Core Business</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Score (pp)</th>
+                <th class="py-2.5 px-4 font-semibold">Why (Top MF Holdings &amp; Conviction)</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-current-mf" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MF Contribution Score Chart -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+        <div class="mb-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Growth-Weighted Contribution Score (pp)</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Formula: &Sigma;(Holding % &times; Fund 3Y CAGR) across top Direct-Growth Large, Mid &amp; Small Cap funds</p>
+        </div>
+        <div class="relative h-80">
+          <canvas id="chart-mf-scores"></canvas>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: Recent & Upcoming Corporate Actions News          -->
+    <!-- ========================================================= -->
+    <section id="view-corp_actions" class="hidden space-y-5">
+      <!-- Header Info Strip -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Recent &amp; Upcoming Corporate Actions News</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"><strong>Bonus Issues, Stock Splits &amp; Rights Issues are pinned at the top.</strong> Rows highlighted with an indigo border are common to your analysis reports (NSE Delivery / MF Top-15 / Matches).</p>
+        </div>
+        <a href="https://www.nseindia.com/companies-listing/corporate-filings-actions" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/80 transition shrink-0">
+          <span>NSE Official Calendar</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="corp-scope-filters">
+            <button type="button" data-scope="All" class="corp-scope-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All Events</button>
+            <button type="button" data-scope="Watchlist" class="corp-scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Tracked Report Stocks</button>
+            <button type="button" data-scope="Upcoming" class="corp-scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Upcoming Ex-Dates &amp; Results</button>
+            <button type="button" data-scope="Recent" class="corp-scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Recent Dec 2026</button>
+          </div>
+          <div class="relative w-full sm:w-56">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="corp-search" type="text" placeholder="Search company or action..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 dark:border-slate-800" id="corp-type-filters">
+          <button type="button" data-type="All" class="corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900">All Types</button>
+          <button type="button" data-type="Dividend" class="corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Dividend</button>
+          <button type="button" data-type="Bonus / Split" class="corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Bonus / Split</button>
+          <button type="button" data-type="Buyback / Rights" class="corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Buyback / Rights</button>
+          <button type="button" data-type="Board / Results" class="corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Board / Results</button>
+          <button type="button" data-type="Rating / Filing" class="corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Rating / Filing</button>
+        </div>
+      </div>
+
+      <!-- Corporate Actions Table -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 dark:bg-slate-800/60 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                <th class="py-2.5 px-4 font-semibold">Company</th>
+                <th class="py-2.5 px-3 font-semibold">Action Type</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Key / Ex-Date</th>
+                <th class="py-2.5 px-3 font-semibold">Details &amp; Corporate News</th>
+                <th class="py-2.5 px-4 font-semibold text-right">Source</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-corp-actions" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stock Deep-Dive Modal -->
+  <div id="stock-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="modal-title" class="text-base font-bold text-slate-900 dark:text-white">Stock Name</h3>
+            <span id="modal-cap-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold"></span>
+            <span id="modal-tier-badge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold"></span>
+            <a id="modal-mc-link" href="https://www.moneycontrol.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-100 hover:bg-sky-200 text-sky-800 dark:bg-sky-950 dark:hover:bg-sky-900 dark:text-sky-300 transition">
+              <span>Moneycontrol</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+          <p id="modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="btn-close-modal" type="button" aria-label="Close modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Quick Metrics -->
+        <div id="modal-kpis" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+        <!-- 10-Day Charts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-semibold mb-2 text-slate-700 dark:text-slate-200">10-Day Daily Delivery % (50% &amp; 55% lines)</div>
+            <div class="relative h-52">
+              <canvas id="chart-modal-deliv-pct"></canvas>
+            </div>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-800/40 rounded-xl p-3.5 border border-slate-200/80 dark:border-slate-800">
+            <div class="text-xs font-semibold mb-2 text-slate-700 dark:text-slate-200">10-Day Delivery Qty (First 5d vs Last 5d)</div>
+            <div class="relative h-52">
+              <canvas id="chart-modal-deliv-qty"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rule Audit Checklist -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">Rule-by-Rule Audit (Close Match Rules 1–5)</h4>
+          <div id="modal-rule-audit" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Source Data & Downloads Modal -->
+  <div id="source-data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-slate-50 dark:bg-slate-950 w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="sticky top-0 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Source Data &amp; Downloads</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Raw NSE daily series, full JSON snapshot, report CSVs &amp; official primary archive links</p>
+          </div>
+        </div>
+        <button id="btn-close-source-modal" type="button" aria-label="Close source data modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 sm:p-5 space-y-5">
+      <!-- Downloadable App Datasets -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Download Processed Source Datasets</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Export the exact verified numbers powering all three reports in CSV or JSON format</p>
+        </div>
+        <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">Raw 10-Day NSE Daily Series</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">CSV</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-600 dark:text-slate-400">Day-by-day Close, VWAP (Avg Price), Delivery Qty, and Delivery % for all 9 qualifying stocks across 10 sessions (90 rows).</p>
+            </div>
+            <button id="btn-dl-nse-daily" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download Daily CSV</span>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">Full App Snapshot (All Reports)</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">JSON</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-600 dark:text-slate-400">Complete structured JSON bundle (NSE stocks, 10-day series, MF holdings, Top-15 MF table). Can be re-imported anytime.</p>
+            </div>
+            <button id="btn-dl-full-json" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download Full JSON</span>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">MF vs Delivery Position Report</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">CSV</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-600 dark:text-slate-400">Cross-match output table with Exact, Close, and Loosened tiers, 5d WMA/Simple ratios, VWAP shifts, and missed rules.</p>
+            </div>
+            <button id="btn-dl-cross-csv" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download Cross-Match CSV</span>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">NSE Delivery Position Analysis</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">CSV</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-600 dark:text-slate-400">Standalone 9-stock Nifty 500 accumulation summary with 5d Vol Ratio, 10d Avg Deliv %, 10d Value, and First/Last 5d closes.</p>
+            </div>
+            <button id="btn-dl-nse-csv" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download NSE Summary CSV</span>
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-900 dark:text-white">Current MF Analysis (Top 15)</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">CSV</span>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-600 dark:text-slate-400">Unified Large, Mid &amp; Small Cap Top-15 stock picks with 1–10 ratings, core business, contribution scores (pp), and rationale.</p>
+            </div>
+            <button id="btn-dl-mf-csv" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download MF Top-15 CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Official NSE Archive Direct Links -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Official NSE Archive Files (Direct Source Links)</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Download original raw Bhavcopy &amp; Security-wise Delivery CSVs directly from <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">nsearchives.nseindia.com</code></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="input-nse-date" type="date" value="2026-12-24" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <a id="link-custom-nse-date" href="https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_24122026.csv" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              <span>Open Date CSV</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <div>
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">10-Day Full Bhavcopy &amp; Delivery Window (Dec 11–24, 2026)</div>
+            <div id="nse-archive-links" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div class="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Official NSE Index Constituent Lists (Market-Cap Mapping)</div>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <a href="https://nsearchives.nseindia.com/content/indices/ind_nifty100list.csv" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                <i data-lucide="file-down" class="w-3.5 h-3.5 text-blue-600"></i><span>Nifty 100 (Large)</span>
+              </a>
+              <a href="https://nsearchives.nseindia.com/content/indices/ind_niftymidcap150list.csv" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                <i data-lucide="file-down" class="w-3.5 h-3.5 text-purple-600"></i><span>Nifty Midcap 150</span>
+              </a>
+              <a href="https://nsearchives.nseindia.com/content/indices/ind_niftysmallcap250list.csv" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                <i data-lucide="file-down" class="w-3.5 h-3.5 text-teal-600"></i><span>Nifty Smallcap 250</span>
+              </a>
+              <a href="https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition">
+                <i data-lucide="file-down" class="w-3.5 h-3.5 text-slate-600"></i><span>Nifty 500 Universe</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Mutual Fund Sources -->
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Mutual Fund Rankings &amp; SEBI Portfolio Sources</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Verified public pages for Direct Plan – Growth CAGRs and monthly portfolio disclosures</p>
+        </div>
+        <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <a href="https://groww.in/mutual-funds/invesco-india-mid-cap-fund-direct-growth" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <div><div class="font-semibold">Invesco India Mid Cap</div><div class="text-[11px] text-slate-500">5&#9733; · 22.88% 3Y / 21.08% 5Y</div></div>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
+          </a>
+          <a href="https://www.etmoney.com/mutual-funds/invesco-india-small-cap-fund-direct-growth/38322" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <div><div class="font-semibold">Invesco India Small Cap</div><div class="text-[11px] text-slate-500">5&#9733; · 20.76% 3Y / 21.82% 5Y</div></div>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
+          </a>
+          <a href="https://groww.in/mutual-funds/hsbc-midcap-fund-direct-growth" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <div><div class="font-semibold">HSBC Midcap Fund</div><div class="text-[11px] text-slate-500">5&#9733; · 19.60% 3Y / 19.55% 5Y</div></div>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
+          </a>
+          <a href="https://groww.in/mutual-funds/idfc-equity-fund-direct-growth" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <div><div class="font-semibold">Bandhan Large Cap</div><div class="text-[11px] text-slate-500">4&#9733;+ · 12.14% 3Y / 12.42% 5Y</div></div>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
+          </a>
+          <a href="https://groww.in/mutual-funds/whiteoak-capital-large-cap-fund-direct-growth" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <div><div class="font-semibold">WhiteOak Capital Large Cap</div><div class="text-[11px] text-slate-500">4&#9733; · 12.29%–12.64% 3Y</div></div>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-slate-400"></i>
+          </a>
+          <a href="https://www.invescomutualfund.com/docs/default-source/completes-monthly-holding/invesco-india-smallcap-fund_nov_2026_equity.xlsx?sfvrsn=c57113cd_1" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <div><div class="font-semibold">Invesco Small Cap SEBI XLSX</div><div class="text-[11px] text-slate-500">Official Nov 2026 Portfolio</div></div>
+            <i data-lucide="file-down" class="w-3.5 h-3.5 text-emerald-600"></i>
+          </a>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Refresh Live Data Modal -->
+  <div id="refresh-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Refresh Live Market Data</h3>
+        </div>
+        <button id="btn-close-refresh-modal" type="button" aria-label="Close refresh modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div id="refresh-status-banner" class="p-3 rounded-xl border border-amber-200 dark:border-amber-900/70 bg-amber-50/70 dark:bg-amber-950/30 text-amber-900 dark:text-amber-200 leading-relaxed">
+          Direct browser downloads from NSE archives are blocked by NSE's server policy. Choose any option below to update all tables and charts immediately:
+        </div>
+
+        <!-- Option 1: Upload Official NSE CSVs -->
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="font-semibold text-slate-900 dark:text-white flex items-center justify-between">
+            <span>1. Recalculate from Official NSE Bhavcopy CSVs</span>
+            <span class="text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">Instant In-Browser</span>
+          </div>
+          <p class="text-slate-600 dark:text-slate-400">Select up to 10 daily <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">sec_bhavdata_full_*.csv</code> files from NSE archives to recompute 5d Vol Ratio, 5d WMA, VWAP, and streaks live.</p>
+          <div class="flex items-center gap-2 pt-1">
+            <label for="input-nse-csvs" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>Select NSE CSV Files</span>
+            </label>
+            <input id="input-nse-csvs" type="file" accept=".csv" multiple class="hidden" />
+            <span id="nse-csv-status" class="text-[11px] text-slate-500 dark:text-slate-400"></span>
+          </div>
+        </div>
+
+        <!-- Option 2: Fetch from Live JSON Endpoint -->
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="font-semibold text-slate-900 dark:text-white">2. Pull from a Live JSON Feed URL</div>
+          <p class="text-slate-600 dark:text-slate-400">Paste a public HTTPS JSON feed URL (matching the report schema) to pull fresh NSE + MF data in one click.</p>
+          <div class="flex items-center gap-2 pt-1">
+            <input id="input-feed-url" type="url" placeholder="https://example.com/equity-reports.json" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="btn-fetch-feed" type="button" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shrink-0">Fetch URL</button>
+          </div>
+        </div>
+
+        <!-- Option 3: One-Click Prompt for Live AI Refresh -->
+        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="font-semibold text-slate-900 dark:text-white">3. Full Real-Time Refresh via Chat (NSE + SEBI MF Data)</div>
+          <p class="text-slate-600 dark:text-slate-400">Copy this command and paste it in chat to pull fresh official NSE archives and latest MF rankings automatically:</p>
+          <div class="flex items-center gap-2 pt-1">
+            <input id="input-refresh-prompt" type="text" readonly value="Refresh my India Equity Reports app with live real-time NSE and MF data" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 text-[11px]" />
+            <button id="btn-copy-prompt" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-200 dark:hover:bg-white text-white dark:text-slate-900 transition shrink-0">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GROUNDED REAL-TIME DATA SNAPSHOT (Fetched Dec 26, 2026)
+    // Official NSE sec_bhavdata_full_{11122026..24122026}.csv + Dec 2026 MFs
+    // =========================================================================
+    let APP_DATA = {
+      meta: {
+        refreshedAt: 'Dec 26, 2026',
+        nseWindow: 'Dec 11–24, 2026',
+        mfWindow: 'Nov/Dec 2026 SEBI Disclosures'
+      },
+      nseStocks: [
+        {
+          symbol: 'STARHEALTH',
+          name: 'Star Health',
+          cap: 'Small',
+          business: 'Health Insurance',
+          vol_ratio: 2.18,
+          wma_ratio: 1.96,
+          f5_wma: 219978,
+          l5_wma: 430886,
+          f5_avg_vol: 210997,
+          l5_avg_vol: 459477,
+          deliv_pct_10: 61.3,
+          streak_50_gte: 9,
+          s50_10: 9,
+          s50_l5: 5,
+          s55_10: 7,
+          s55_l5: 5,
+          deliv_val_cr: 210,
+          p0: 615.90, p5: 617.20, p10: 639.75,
+          f5_chg: 0.21, l5_chg: 3.65, c10_chg: 3.87,
+          f5_vwap: 614.64, l5_vwap: 633.95, vwap_chg: 3.14,
+          inTop15MF: false,
+          mfHoldings: [{ fund: 'Bandhan Small Cap', weight: 0.18, stars: '5★', cagr3y: null, cagr5y: null }],
+          maxMfWeight: 0.18,
+          mfScorePp: null,
+          daily: [
+            { date: '12-11', close: 605.7, avg_price: 609.91, deliv_qty: 193770, deliv_per: 52.7 },
+            { date: '12-14', close: 614.65, avg_price: 611.74, deliv_qty: 108726, deliv_per: 45.9 },
+            { date: '12-15', close: 614.4, avg_price: 616.71, deliv_qty: 411265, deliv_per: 62.4 },
+            { date: '12-16', close: 613.5, avg_price: 611.83, deliv_qty: 51467, deliv_per: 51.1 },
+            { date: '12-17', close: 617.2, avg_price: 616.46, deliv_qty: 289757, deliv_per: 66.9 },
+            { date: '12-18', close: 628.4, avg_price: 630.37, deliv_qty: 535479, deliv_per: 58.7 },
+            { date: '12-21', close: 632.2, avg_price: 628.81, deliv_qty: 250480, deliv_per: 64.0 },
+            { date: '12-22', close: 636.65, avg_price: 634.4, deliv_qty: 833650, deliv_per: 63.2 },
+            { date: '12-23', close: 635.9, avg_price: 637.44, deliv_qty: 462981, deliv_per: 64.9 },
+            { date: '12-24', close: 639.75, avg_price: 639.62, deliv_qty: 214795, deliv_per: 64.7 }
+          ]
+        },
+        {
+          symbol: 'PRIVISCL',
+          name: 'Privi Speciality',
+          cap: 'Small',
+          business: 'Aroma Chemicals',
+          vol_ratio: 1.78,
+          wma_ratio: 1.49,
+          f5_wma: 70281,
+          l5_wma: 104637,
+          f5_avg_vol: 69383,
+          l5_avg_vol: 123789,
+          deliv_pct_10: 61.5,
+          streak_50_gte: 10,
+          s50_10: 10,
+          s50_l5: 5,
+          s55_10: 10,
+          s55_l5: 5,
+          deliv_val_cr: 391,
+          p0: 3877.00, p5: 3908.20, p10: 4116.50,
+          f5_chg: 0.80, l5_chg: 5.33, c10_chg: 6.18,
+          f5_vwap: 3932.97, l5_vwap: 4118.12, vwap_chg: 4.71,
+          inTop15MF: false,
+          mfHoldings: [{ fund: 'BOI Small Cap', weight: 0.91, stars: '4★', cagr3y: null, cagr5y: null }],
+          maxMfWeight: 0.91,
+          mfScorePp: null,
+          daily: [
+            { date: '12-11', close: 3876.9, avg_price: 3873.69, deliv_qty: 37321, deliv_per: 63.6 },
+            { date: '12-14', close: 3918.4, avg_price: 3924.4, deliv_qty: 83553, deliv_per: 60.6 },
+            { date: '12-15', close: 3957.0, avg_price: 3971.1, deliv_qty: 115122, deliv_per: 59.6 },
+            { date: '12-16', close: 3937.1, avg_price: 3935.73, deliv_qty: 50166, deliv_per: 62.0 },
+            { date: '12-17', close: 3908.2, avg_price: 3906.66, deliv_qty: 60753, deliv_per: 67.8 },
+            { date: '12-18', close: 3983.3, avg_price: 3971.49, deliv_qty: 57821, deliv_per: 61.3 },
+            { date: '12-21', close: 4181.2, avg_price: 4122.16, deliv_qty: 321666, deliv_per: 59.8 },
+            { date: '12-22', close: 4158.8, avg_price: 4153.44, deliv_qty: 144878, deliv_per: 64.4 },
+            { date: '12-23', close: 4154.4, avg_price: 4149.7, deliv_qty: 39132, deliv_per: 69.0 },
+            { date: '12-24', close: 4116.5, avg_price: 4133.03, deliv_qty: 55447, deliv_per: 57.8 }
+          ]
+        },
+        {
+          symbol: 'MEDANTA',
+          name: 'Medanta',
+          cap: 'Mid',
+          business: 'Hospitals',
+          vol_ratio: 1.46,
+          wma_ratio: 1.05,
+          f5_wma: 156930,
+          l5_wma: 165512,
+          f5_avg_vol: 161228,
+          l5_avg_vol: 235474,
+          deliv_pct_10: 50.8,
+          streak_50_gte: 8,
+          s50_10: 8,
+          s50_l5: 4,
+          s55_10: 2,
+          s55_l5: 0,
+          deliv_val_cr: 308,
+          p0: 1492.70, p5: 1533.50, p10: 1563.70,
+          f5_chg: 2.73, l5_chg: 1.97, c10_chg: 4.76,
+          f5_vwap: 1528.07, l5_vwap: 1572.89, vwap_chg: 2.93,
+          inTop15MF: false,
+          mfHoldings: [
+            { fund: 'Invesco India Mid Cap', weight: 3.50, stars: '5★', cagr3y: 22.88, cagr5y: 21.08 },
+            { fund: 'Invesco India Small Cap', weight: 1.97, stars: '5★', cagr3y: 20.76, cagr5y: 21.82 }
+          ],
+          maxMfWeight: 3.50,
+          mfScorePp: 1.21,
+          daily: [
+            { date: '12-11', close: 1481.6, avg_price: 1488.43, deliv_qty: 72694, deliv_per: 56.8 },
+            { date: '12-14', close: 1540.4, avg_price: 1530.69, deliv_qty: 260212, deliv_per: 58.9 },
+            { date: '12-15', close: 1522.0, avg_price: 1539.01, deliv_qty: 227194, deliv_per: 44.6 },
+            { date: '12-16', close: 1505.0, avg_price: 1529.1, deliv_qty: 150950, deliv_per: 52.0 },
+            { date: '12-17', close: 1533.5, avg_price: 1523.43, deliv_qty: 95089, deliv_per: 54.1 },
+            { date: '12-18', close: 1596.2, avg_price: 1588.2, deliv_qty: 554587, deliv_per: 51.9 },
+            { date: '12-21', close: 1564.8, avg_price: 1568.2, deliv_qty: 245276, deliv_per: 50.8 },
+            { date: '12-22', close: 1554.2, avg_price: 1529.82, deliv_qty: 154406, deliv_per: 40.1 },
+            { date: '12-23', close: 1582.1, avg_price: 1567.24, deliv_qty: 141169, deliv_per: 54.7 },
+            { date: '12-24', close: 1563.7, avg_price: 1574.19, deliv_qty: 81930, deliv_per: 50.1 }
+          ]
+        },
+        {
+          symbol: 'ICICIAMC',
+          name: 'ICICI Pru AMC',
+          cap: 'Mid',
+          business: 'Asset Management',
+          vol_ratio: 1.20,
+          wma_ratio: 1.29,
+          f5_wma: 89144,
+          l5_wma: 115247,
+          f5_avg_vol: 96424,
+          l5_avg_vol: 116093,
+          deliv_pct_10: 63.2,
+          streak_50_gte: 10,
+          s50_10: 10,
+          s50_l5: 5,
+          s55_10: 9,
+          s55_l5: 5,
+          deliv_val_cr: 310,
+          p0: 2858.00, p5: 2862.10, p10: 2960.00,
+          f5_chg: 0.14, l5_chg: 3.42, c10_chg: 3.57,
+          f5_vwap: 2881.11, l5_vwap: 2940.04, vwap_chg: 2.05,
+          inTop15MF: false,
+          mfHoldings: [
+            { fund: 'HSBC Midcap Fund', weight: 2.39, stars: '5★', cagr3y: 19.60, cagr5y: 19.55 }
+          ],
+          maxMfWeight: 2.39,
+          mfScorePp: 0.47,
+          daily: [
+            { date: '12-11', close: 2889.4, avg_price: 2878.7, deliv_qty: 107312, deliv_per: 64.5 },
+            { date: '12-14', close: 2913.7, avg_price: 2897.88, deliv_qty: 117317, deliv_per: 58.8 },
+            { date: '12-15', close: 2879.0, avg_price: 2899.08, deliv_qty: 116351, deliv_per: 53.4 },
+            { date: '12-16', close: 2847.7, avg_price: 2856.95, deliv_qty: 59555, deliv_per: 66.7 },
+            { date: '12-17', close: 2862.1, avg_price: 2852.18, deliv_qty: 81587, deliv_per: 56.7 },
+            { date: '12-18', close: 2897.1, avg_price: 2890.52, deliv_qty: 88894, deliv_per: 61.1 },
+            { date: '12-21', close: 2940.1, avg_price: 2925.0, deliv_qty: 130645, deliv_per: 65.7 },
+            { date: '12-22', close: 2967.0, avg_price: 2952.75, deliv_qty: 119867, deliv_per: 63.4 },
+            { date: '12-23', close: 2957.1, avg_price: 2960.52, deliv_qty: 186371, deliv_per: 74.9 },
+            { date: '12-24', close: 2960.0, avg_price: 2958.79, deliv_qty: 54686, deliv_per: 65.7 }
+          ]
+        },
+        {
+          symbol: 'SUNPHARMA',
+          name: 'Sun Pharma',
+          cap: 'Large',
+          business: 'Pharmaceuticals',
+          vol_ratio: 1.04,
+          wma_ratio: 0.64,
+          f5_wma: 2040551,
+          l5_wma: 1309016,
+          f5_avg_vol: 1886870,
+          l5_avg_vol: 1965984,
+          deliv_pct_10: 54.7,
+          streak_50_gte: 8,
+          s50_10: 8,
+          s50_l5: 5,
+          s55_10: 7,
+          s55_l5: 4,
+          deliv_val_cr: 4026,
+          p0: 1918.00, p5: 2075.00, p10: 2130.50,
+          f5_chg: 8.19, l5_chg: 2.67, c10_chg: 11.08,
+          f5_vwap: 2024.27, l5_vwap: 2152.77, vwap_chg: 6.35,
+          inTop15MF: false,
+          mfHoldings: [
+            { fund: 'Bandhan Large Cap', weight: 2.77, stars: '4★+', cagr3y: 12.14, cagr5y: 12.42 }
+          ],
+          maxMfWeight: 2.77,
+          mfScorePp: 0.34,
+          daily: [
+            { date: '12-11', close: 1927.0, avg_price: 1927.72, deliv_qty: 1072500, deliv_per: 59.3 },
+            { date: '12-14', close: 1991.0, avg_price: 1979.9, deliv_qty: 1971661, deliv_per: 38.4 },
+            { date: '12-15', close: 2042.6, avg_price: 2013.64, deliv_qty: 1872741, deliv_per: 49.4 },
+            { date: '12-16', close: 2084.3, avg_price: 2061.99, deliv_qty: 2613013, deliv_per: 55.3 },
+            { date: '12-17', close: 2075.0, avg_price: 2083.26, deliv_qty: 1904433, deliv_per: 61.3 },
+            { date: '12-18', close: 2170.8, avg_price: 2149.89, deliv_qty: 5042611, deliv_per: 58.9 },
+            { date: '12-21', close: 2160.0, avg_price: 2165.26, deliv_qty: 2047461, deliv_per: 61.0 },
+            { date: '12-22', close: 2150.0, avg_price: 2144.0, deliv_qty: 1077883, deliv_per: 58.3 },
+            { date: '12-23', close: 2154.0, avg_price: 2157.56, deliv_qty: 1045764, deliv_per: 61.1 },
+            { date: '12-24', close: 2130.5, avg_price: 2142.0, deliv_qty: 616199, deliv_per: 53.0 }
+          ]
+        },
+        {
+          symbol: 'BAJFINANCE',
+          name: 'Bajaj Finance',
+          cap: 'Large',
+          business: 'Consumer NBFC',
+          vol_ratio: 1.00,
+          wma_ratio: 0.78,
+          f5_wma: 3058858,
+          l5_wma: 2384094,
+          f5_avg_vol: 3130006,
+          l5_avg_vol: 3116703,
+          deliv_pct_10: 61.5,
+          streak_50_gte: 10,
+          s50_10: 10,
+          s50_l5: 5,
+          s55_10: 8,
+          s55_l5: 4,
+          deliv_val_cr: 3386,
+          p0: 1073.40, p5: 1072.60, p10: 1075.00,
+          f5_chg: -0.07, l5_chg: 0.22, c10_chg: 0.15,
+          f5_vwap: 1088.39, l5_vwap: 1079.56, vwap_chg: -0.81,
+          inTop15MF: false,
+          mfHoldings: [
+            { fund: 'Invesco India Large Cap', weight: 3.00, stars: '5★', cagr3y: 13.42, cagr5y: 12.91 },
+            { fund: 'Bandhan Large Cap', weight: 2.87, stars: '4★+', cagr3y: 12.14, cagr5y: 12.42 }
+          ],
+          maxMfWeight: 3.00,
+          mfScorePp: 0.75,
+          daily: [
+            { date: '12-11', close: 1096.0, avg_price: 1086.23, deliv_qty: 3178238, deliv_per: 53.2 },
+            { date: '12-14', close: 1103.5, avg_price: 1101.61, deliv_qty: 3970391, deliv_per: 61.9 },
+            { date: '12-15', close: 1094.7, avg_price: 1094.49, deliv_qty: 2556198, deliv_per: 64.5 },
+            { date: '12-16', close: 1079.2, avg_price: 1084.16, deliv_qty: 2630759, deliv_per: 63.5 },
+            { date: '12-17', close: 1072.6, avg_price: 1073.29, deliv_qty: 3314443, deliv_per: 57.0 },
+            { date: '12-18', close: 1088.0, avg_price: 1084.64, deliv_qty: 6958846, deliv_per: 74.7 },
+            { date: '12-21', close: 1085.0, avg_price: 1082.61, deliv_qty: 2593370, deliv_per: 61.6 },
+            { date: '12-22', close: 1067.7, avg_price: 1069.63, deliv_qty: 2277888, deliv_per: 59.7 },
+            { date: '12-23', close: 1087.0, avg_price: 1074.15, deliv_qty: 1984899, deliv_per: 51.0 },
+            { date: '12-24', close: 1075.0, avg_price: 1073.98, deliv_qty: 1768514, deliv_per: 55.2 }
+          ]
+        },
+        {
+          symbol: 'DIVISLAB',
+          name: "Divi's Labs",
+          cap: 'Large',
+          business: 'Pharma APIs',
+          vol_ratio: 0.97,
+          wma_ratio: 0.89,
+          f5_wma: 274604,
+          l5_wma: 244704,
+          f5_avg_vol: 258256,
+          l5_avg_vol: 249443,
+          deliv_pct_10: 56.8,
+          streak_50_gte: 9,
+          s50_10: 9,
+          s50_l5: 4,
+          s55_10: 5,
+          s55_l5: 2,
+          deliv_val_cr: 3245,
+          p0: 12733.00, p5: 12734.00, p10: 12929.00,
+          f5_chg: 0.01, l5_chg: 1.53, c10_chg: 1.54,
+          f5_vwap: 12770.15, l5_vwap: 12794.63, vwap_chg: 0.19,
+          inTop15MF: false,
+          mfHoldings: [
+            { fund: 'Bandhan Large Cap', weight: 1.31, stars: '4★+', cagr3y: 12.14, cagr5y: 12.42 },
+            { fund: 'WhiteOak Large Cap', weight: 1.13, stars: '4★', cagr3y: 12.29, cagr5y: null }
+          ],
+          maxMfWeight: 1.31,
+          mfScorePp: 0.30,
+          daily: [
+            { date: '12-11', close: 12721.0, avg_price: 12692.69, deliv_qty: 219487, deliv_per: 56.5 },
+            { date: '12-14', close: 12895.0, avg_price: 12843.82, deliv_qty: 187438, deliv_per: 51.4 },
+            { date: '12-15', close: 12920.0, avg_price: 12873.43, deliv_qty: 310273, deliv_per: 65.8 },
+            { date: '12-16', close: 12602.0, avg_price: 12765.45, deliv_qty: 276526, deliv_per: 54.1 },
+            { date: '12-17', close: 12734.0, avg_price: 12677.57, deliv_qty: 297554, deliv_per: 58.0 },
+            { date: '12-18', close: 12655.0, avg_price: 12733.24, deliv_qty: 331069, deliv_per: 68.6 },
+            { date: '12-21', close: 12600.0, avg_price: 12638.36, deliv_qty: 122139, deliv_per: 50.4 },
+            { date: '12-22', close: 12924.0, avg_price: 12788.18, deliv_qty: 304269, deliv_per: 49.3 },
+            { date: '12-23', close: 12887.0, avg_price: 12874.53, deliv_qty: 266285, deliv_per: 54.5 },
+            { date: '12-24', close: 12929.0, avg_price: 12884.59, deliv_qty: 223452, deliv_per: 57.5 }
+          ]
+        },
+        {
+          symbol: 'POWERGRID',
+          name: 'Power Grid',
+          cap: 'Large',
+          business: 'Power Transmission',
+          vol_ratio: 0.69,
+          wma_ratio: 0.66,
+          f5_wma: 4907973,
+          l5_wma: 3238113,
+          f5_avg_vol: 4955307,
+          l5_avg_vol: 3413689,
+          deliv_pct_10: 59.7,
+          streak_50_gte: 9,
+          s50_10: 9,
+          s50_l5: 5,
+          s55_10: 7,
+          s55_l5: 4,
+          deliv_val_cr: 1113,
+          p0: 263.90, p5: 267.05, p10: 267.80,
+          f5_chg: 1.19, l5_chg: 0.28, c10_chg: 1.48,
+          f5_vwap: 265.05, l5_vwap: 267.48, vwap_chg: 0.92,
+          inTop15MF: false,
+          mfHoldings: [],
+          maxMfWeight: 0,
+          mfScorePp: null,
+          daily: [
+            { date: '12-11', close: 265.45, avg_price: 265.73, deliv_qty: 3205869, deliv_per: 47.3 },
+            { date: '12-14', close: 268.25, avg_price: 266.95, deliv_qty: 4934753, deliv_per: 63.4 },
+            { date: '12-15', close: 263.5, avg_price: 263.81, deliv_qty: 9384766, deliv_per: 65.0 },
+            { date: '12-16', close: 264.15, avg_price: 264.12, deliv_qty: 3865816, deliv_per: 53.6 },
+            { date: '12-17', close: 267.05, avg_price: 266.17, deliv_qty: 3385333, deliv_per: 60.6 },
+            { date: '12-18', close: 266.4, avg_price: 267.31, deliv_qty: 4858629, deliv_per: 70.7 },
+            { date: '12-21', close: 266.7, avg_price: 266.46, deliv_qty: 2399509, deliv_per: 58.8 },
+            { date: '12-22', close: 268.45, avg_price: 267.43, deliv_qty: 3284052, deliv_per: 58.4 },
+            { date: '12-23', close: 268.2, avg_price: 268.28, deliv_qty: 3569367, deliv_per: 54.3 },
+            { date: '12-24', close: 267.8, avg_price: 267.68, deliv_qty: 2956886, deliv_per: 57.4 }
+          ]
+        },
+        {
+          symbol: 'HOMEFIRST',
+          name: 'Home First Finance',
+          cap: 'Small',
+          business: 'Housing Finance',
+          vol_ratio: 0.63,
+          wma_ratio: 0.58,
+          f5_wma: 335981,
+          l5_wma: 195654,
+          f5_avg_vol: 299251,
+          l5_avg_vol: 189247,
+          deliv_pct_10: 46.9,
+          streak_50_gte: 9,
+          s50_10: 9,
+          s50_l5: 4,
+          s55_10: 9,
+          s55_l5: 4,
+          deliv_val_cr: 222,
+          p0: 917.15, p5: 900.15, p10: 963.00,
+          f5_chg: -1.85, l5_chg: 6.98, c10_chg: 5.00,
+          f5_vwap: 905.37, l5_vwap: 919.52, vwap_chg: 1.56,
+          inTop15MF: false,
+          mfHoldings: [{ fund: 'ITI Small Cap', weight: 0.72, stars: '4★', cagr3y: null, cagr5y: null }],
+          maxMfWeight: 0.72,
+          mfScorePp: null,
+          daily: [
+            { date: '12-11', close: 929.25, avg_price: 921.16, deliv_qty: 141137, deliv_per: 60.1 },
+            { date: '12-14', close: 917.85, avg_price: 920.29, deliv_qty: 103961, deliv_per: 61.3 },
+            { date: '12-15', close: 906.3, avg_price: 904.22, deliv_qty: 549478, deliv_per: 72.9 },
+            { date: '12-16', close: 903.75, avg_price: 903.38, deliv_qty: 466171, deliv_per: 70.8 },
+            { date: '12-17', close: 900.15, avg_price: 895.96, deliv_qty: 235507, deliv_per: 70.6 },
+            { date: '12-18', close: 913.6, avg_price: 904.05, deliv_qty: 218231, deliv_per: 56.6 },
+            { date: '12-21', close: 902.65, avg_price: 897.57, deliv_qty: 179132, deliv_per: 70.9 },
+            { date: '12-22', close: 900.4, avg_price: 898.39, deliv_qty: 157880, deliv_per: 65.0 },
+            { date: '12-23', close: 905.45, avg_price: 901.91, deliv_qty: 70294, deliv_per: 65.1 },
+            { date: '12-24', close: 963.0, avg_price: 956.57, deliv_qty: 320699, deliv_per: 15.5 }
+          ]
+        }
+      ],
+      mfTop15: [
+        { symbol: 'ICICIBANK', name: 'ICICI Bank', cap: 'Large', rating: 9.5, business: 'Private Banking', score: 5.04, scoreLabel: '5.04 pp', why: 'Core anchor across Top Large Cap Direct-Growth funds (Invesco, Bandhan, WhiteOak, Nippon, DSP) with highest cross-fund overlap.' },
+        { symbol: 'HDFCBANK', name: 'HDFC Bank', cap: 'Large', rating: 9.2, business: 'Private Banking', score: 4.25, scoreLabel: '4.25 pp', why: 'High-conviction banking leader held across Top Large Cap funds with strong post-merger balance-sheet scale.' },
+        { symbol: 'ETERNAL', name: 'Eternal', cap: 'Large', rating: 8.8, business: 'Food Delivery', score: 3.10, scoreLabel: '3.10+ pp', why: 'High-growth consumer tech holding across Top Large & Mid Cap funds (including Invesco Mid Cap).' },
+        { symbol: 'FEDERALBNK', name: 'The Federal Bank', cap: 'Mid', rating: 8.7, business: 'Private Banking', score: 2.99, scoreLabel: '2.99 pp', why: 'Top-3 holding in both Invesco India Mid Cap (5.69%, 22.88% 3Y) and HSBC Midcap (4.74%, 19.60% 3Y).' },
+        { symbol: 'PRESTIGE', name: 'Prestige Estates', cap: 'Mid', rating: 8.7, business: 'Real Estate', score: 2.99, scoreLabel: '2.99 pp', why: '#1 holding in Invesco India Mid Cap (8.94%, 22.88% 3Y CAGR) backed by strong residential pre-sales.' },
+        { symbol: 'COFORGE', name: 'Coforge', cap: 'Mid', rating: 8.3, business: 'IT Services', score: 2.40, scoreLabel: '2.40 pp', why: 'High-conviction mid-cap IT pick held across top Mid Cap & Large Cap funds (incl. Bandhan Large Cap 1.44%).' },
+        { symbol: 'MEESHO', name: 'Meesho', cap: 'Mid', rating: 8.2, business: 'E-Commerce', score: 2.28, scoreLabel: '2.28+ pp', why: '#1 holding in HSBC Midcap (5.52%, 19.60% 3Y) and Top-5 holding in Invesco India Mid Cap (5.22%, 22.88% 3Y).' },
+        { symbol: 'MAXHEALTH', name: 'Max Healthcare', cap: 'Mid', rating: 8.1, business: 'Hospitals', score: 2.22, scoreLabel: '2.22+ pp', why: '#2 holding in Invesco India Mid Cap (8.72%) plus 3.60% weight in Invesco India Small Cap (20.76% 3Y).' },
+        { symbol: 'SAILIFE', name: 'Sai Life Sciences', cap: 'Small', rating: 7.6, business: 'Pharma CRDMO', score: 1.45, scoreLabel: '1.45 pp', why: 'High-growth CRDMO conviction pick held in Invesco India Mid Cap and leading Small Cap funds.' },
+        { symbol: 'BHARTIARTL', name: 'Bharti Airtel', cap: 'Large', rating: 7.5, business: 'Telecom', score: 1.29, scoreLabel: '1.29+ pp', why: 'Defensive ARPU compounding anchor across Top Large Cap Direct-Growth portfolios.' },
+        { symbol: 'LT', name: 'Larsen & Toubro', cap: 'Large', rating: 7.2, business: 'Infrastructure', score: 0.98, scoreLabel: '0.98 pp', why: 'Core Indian capex and engineering proxy held across top-rated Large Cap funds.' },
+        { symbol: 'CPPLUS', name: 'Aditya Infotech', cap: 'Small', rating: 7.1, business: 'Security Tech', score: 0.92, scoreLabel: '0.92 pp', why: 'CP Plus brand leader held across high-alpha Mid & Small Cap portfolios (incl. Invesco Mid Cap).' },
+        { symbol: 'ACUTAAS', name: 'Acutaas Chemicals', cap: 'Small', rating: 6.9, business: 'Specialty Chem', score: 0.77, scoreLabel: '0.77+ pp', why: 'High-margin specialty pharma & chemical intermediate pick in Top Small Cap funds.' },
+        { symbol: 'ANANDRATHI', name: 'Anand Rathi Wealth', cap: 'Small', rating: 6.7, business: 'Wealth Mgmt', score: 0.66, scoreLabel: '0.66 pp', why: 'Capital-light private wealth compounder held by leading Small Cap Direct-Growth funds.' },
+        { symbol: 'CUB', name: 'City Union Bank', cap: 'Small', rating: 6.5, business: 'Private Banking', score: 0.57, scoreLabel: '0.57+ pp', why: 'Regional SME-focused private bank with steady ROA recovery in Top Small Cap funds.' }
+      ],
+      corporateActions: [
+        { symbol: 'CANFINHOME', company: 'Can Fin Homes', type: 'Dividend', status: 'Upcoming', trackedTag: null, date: '29 Dec 2026', detail: 'Interim dividend of ₹8.50 per share (Ex-Date & Record Date: 29 Dec 2026).', source: 'Anand Rathi / NSE', sourceUrl: 'https://anandrathi.com/share-market-today/upcoming-dividend' },
+        { symbol: 'IOC', company: 'Indian Oil Corporation', type: 'Dividend', status: 'Upcoming', trackedTag: null, date: '30 Dec 2026', detail: 'Dividend of ₹3.00 per share (Ex-Date & Record Date: 30 Dec 2026).', source: 'Anand Rathi / NSE', sourceUrl: 'https://anandrathi.com/share-market-today/upcoming-dividend' },
+        { symbol: 'RVNL', company: 'Rail Vikas Nigam', type: 'Dividend', status: 'Upcoming', trackedTag: null, date: '31 Dec 2026', detail: 'Dividend of ₹1.00 per share (Ex-Date & Record Date: 31 Dec 2026).', source: 'Anand Rathi / Trendlyne', sourceUrl: 'https://anandrathi.com/share-market-today/upcoming-dividend' },
+        { symbol: 'IRCON', company: 'Ircon International', type: 'Dividend', status: 'Upcoming', trackedTag: null, date: '31 Dec 2026', detail: 'Dividend of ₹2.00 per share (Ex-Date & Record Date: 31 Dec 2026).', source: 'Anand Rathi / Trendlyne', sourceUrl: 'https://anandrathi.com/share-market-today/upcoming-dividend' },
+        { symbol: 'VEDANTAAL', company: 'Vedanta Aluminium Metal', type: 'Buyback / Rights', status: 'Upcoming', trackedTag: null, date: '29 Dec 2026', detail: 'Share buyback at ₹425 per share (Ex-Date: 29 Dec 2026).', source: 'Tapetide / Exchange', sourceUrl: 'https://tapetide.com/corporate-actions' },
+        { symbol: 'SCAGRO', company: 'SC Agrotech', type: 'Bonus / Split', status: 'Upcoming', trackedTag: null, date: '29 Dec 2026', detail: 'Stock split scheduled to trade ex-date on 29 Dec 2026.', source: 'Trendlyne', sourceUrl: 'https://trendlyne.com/equity/calendar-v1/all/all/' },
+        { symbol: 'KAIROSOFT', company: 'Kairosoft AI Solutions', type: 'Buyback / Rights', isRights: true, status: 'Recent', trackedTag: null, date: '24 Dec 2026', detail: 'Rights Issue (8:1 new:old ratio) went ex-date & record date on 24 Dec 2026.', source: 'Tapetide / Exchange', sourceUrl: 'https://tapetide.com/corporate-actions' },
+        { symbol: 'PRIVISCL', company: 'Privi Speciality Chemicals', type: 'Rating / Filing', status: 'Upcoming', trackedTag: 'NSE Pool', date: '14 Jan 2027', detail: 'CRISIL upgraded long-term credit rating to AA (Stable) & reaffirmed A1+ (22 Dec 2026); NCLT Mumbai Bench hearing scheduled for 14 Jan 2027.', source: 'BSE / Trendlyne', sourceUrl: 'https://trendlyne.com/latest-news/1723/PRIVISCL/privi-speciality-chemicals-ltd/' },
+        { symbol: 'HDFCBANK', company: 'HDFC Bank', type: 'Board / Results', status: 'Upcoming', trackedTag: 'MF Top-15', date: '16 Jan 2027', detail: 'Board meeting on Saturday, 16 Jan 2027 to approve unaudited Q3 & 9M FY27 financial results; insider trading window closed 25 Dec 2026 – 18 Jan 2027.', source: 'Kotak Neo / Filing', sourceUrl: 'https://www.kotakneo.com/news/stocks/hdfc-bank-q3-results-earnings-date-dividend-updates-conference-call-and-historical-share-prices/' },
+        { symbol: 'COFORGE', company: 'Coforge', type: 'Board / Results', status: 'Upcoming', trackedTag: 'MF Top-15', date: '22 Jan 2027', detail: 'Board meeting on 22 Jan 2027 for Q3 FY27 results; analyst & investor concall set for 23 Jan 2027 at 9:00 AM IST; trading window closes 1 Jan 2027.', source: 'BSE Filing', sourceUrl: 'https://stockk.trade/knowledge-center/news/coforge-limited-sets-january-22-2027-board-meeting-to-approve-q3-december-2026-financial-results' },
+        { symbol: 'SHUKRA', company: 'Shukra Medtech', type: 'Dividend', status: 'Upcoming', trackedTag: null, date: '11 Jan 2027', detail: 'Dividend of ₹0.50 per share (Ex-Date & Record Date: 11 Jan 2027).', source: 'Anand Rathi', sourceUrl: 'https://anandrathi.com/share-market-today/upcoming-dividend' },
+        { symbol: 'BHARATFORG', company: 'Bharat Forge & BASF India', type: 'Board / Results', status: 'Upcoming', trackedTag: null, date: '01 Jan 2027', detail: 'Q3 FY27 insider trading window closes 1 Jan 2027 for Bharat Forge, BASF India (reopens 15 Feb 2027), Reliance Infra & Excel Industries (notified 25 Dec 2026).', source: 'Exchange Filings', sourceUrl: 'https://anandrathi.com/share-market-today/upcoming-dividend' },
+        { symbol: 'SBCL', company: 'Shivalik Bimetal Controls', type: 'Bonus / Split', status: 'Recent', trackedTag: null, date: '24 Dec 2026', detail: '2:1 Bonus Issue went ex-date & record date on 24 Dec 2026.', source: 'Tapetide / NSE', sourceUrl: 'https://tapetide.com/corporate-actions' },
+        { symbol: 'BOSCHLTD', company: 'Bosch', type: 'Bonus / Split', status: 'Recent', trackedTag: null, date: '23 Dec 2026', detail: '3:1 Bonus Issue and Stock Split (face value ₹10 → ₹2), record date 23 Dec 2026.', source: 'Mint', sourceUrl: 'https://www.livemint.com/market/stock-market-news/upcoming-dividend-split-bonus-record-dates-in-december-just-3-stocks-have-record-dates-left-in-2026-do-you-own-11796972826590.html' },
+        { symbol: 'STARHEALTH', company: 'Star Health', type: 'Rating / Filing', status: 'Recent', trackedTag: 'NSE Pool', date: '15 Dec 2026', detail: 'Hosted Capital Markets Day & Investor Presentation (8 Dec 2026) followed by Analyst/Investor Meet intimation (15 Dec 2026) under Reg 30 LODR.', source: 'BSE India', sourceUrl: 'https://www.bseindia.com/stock-share-price/star_health_and_allied_insuran/starhealth/543412/corp-announcements' },
+        { symbol: 'ICICIAMC', company: 'ICICI Prudential AMC', type: 'Rating / Filing', status: 'Recent', trackedTag: 'Close Match', date: '03 Dec 2026', detail: 'Reported standalone Q2 net profit up 6.41% to ₹888.96 Cr (3 Dec 2026); Postal Ballot notice (25 Nov 2026) & Independent Director appointment (23 Nov 2026).', source: 'Sharekhan / Filing', sourceUrl: 'https://www.sharekhan.com/stock/icici-prudential-asset-management-company-ltd' }
+      ]
+    };
+
+    // =========================================================================
+    // STATE & CHART INSTANCES
+    // =========================================================================
+    const state = {
+      activeTab: 'cross_match',
+      rulesExpanded: true,
+      nseCap: 'All',
+      nseSearch: '',
+      nseSort: 'vol_ratio',
+      mfCap: 'All',
+      mfSearch: '',
+      mfSort: 'score',
+      selectedSymbol: null,
+      corpScope: 'All',
+      corpType: 'All',
+      corpSearch: ''
+    };
+
+    const charts = {
+      nseRatios: null,
+      mfScores: null,
+      modalDelivPct: null,
+      modalDelivQty: null
+    };
+
+    // =========================================================================
+    // CLASSIFICATION ENGINE (STRICTLY FOLLOWS LOCKED RULES)
+    // =========================================================================
+    function evaluateStock(s) {
+      const r1 = s.l5_vwap > s.f5_vwap;
+      const r2 = s.wma_ratio > 1.0;
+      const r2_simple = s.vol_ratio > 1.0;
+      const r3 = s.maxMfWeight >= 1.0;
+      const r4 = s.s55_10 >= 7 && s.s55_l5 >= 3;
+      const r5 = s.deliv_pct_10 > 55.0 && s.s55_10 >= 7;
+      const l3 = s.deliv_pct_10 > 50.0 && s.s50_10 >= 7 && s.s50_l5 >= 3;
+
+      const isExact = s.inTop15MF === true;
+      const isClose = !isExact && r1 && r2 && r3 && r4 && r5;
+      const isLoosened = !isExact && !isClose && r1 && r2_simple && r3 && l3;
+
+      const missedClose = [];
+      if (!r1) missedClose.push(`Rule 1 (VWAP ${s.vwap_chg.toFixed(2)}% vs >0%)`);
+      if (!r2) missedClose.push(`Rule 2 (5d WMA ${s.wma_ratio.toFixed(2)}x vs >1.0x)`);
+      if (!r3) missedClose.push(`Rule 3 (MF ${s.maxMfWeight > 0 ? s.maxMfWeight.toFixed(2) + '%' : '0%'} vs >=1.0%)`);
+      if (!r4 && s.s55_10 < 7) missedClose.push(`Rule 4/5 (${s.s55_10}/10 days >55%, L5 ${s.s55_l5}/5)`);
+      if (s.deliv_pct_10 <= 55.0) missedClose.push(`Rule 5 (10d Deliv ${s.deliv_pct_10.toFixed(1)}% vs >55%)`);
+
+      let tier = 'NSE Pool Only';
+      if (isExact) tier = 'Exact Match';
+      else if (isClose) tier = 'Close Match';
+      else if (isLoosened) tier = 'Loosened Match';
+
+      return { r1, r2, r2_simple, r3, r4, r5, l3, isExact, isClose, isLoosened, missedClose, tier };
+    }
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function formatINR(num) {
+      return '₹' + Number(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function formatIntIN(num) {
+      return Number(num).toLocaleString('en-IN');
+    }
+    const MONEYCONTROL_URLS = {
+      "STARHEALTH": "https://www.moneycontrol.com/india/stockpricequote/diversified/starhealthalliedinsurancecompany/SHA",
+      "PRIVISCL": "https://www.moneycontrol.com/india/stockpricequote/chemicals/privispecialitychemicals/HKF",
+      "MEDANTA": "https://www.moneycontrol.com/india/stockpricequote/hospitalhealthcare-services/globalhealth/GH03",
+      "ICICIAMC": "https://www.moneycontrol.com/india/stockpricequote/finance-investment/iciciprudentialassetmanagementcompany/IPA02",
+      "SUNPHARMA": "https://www.moneycontrol.com/india/stockpricequote/pharmaceuticals/sunpharmaceuticalindustries/SPI",
+      "BAJFINANCE": "https://www.moneycontrol.com/india/stockpricequote/finance-nbfc/bajajfinance/BAF",
+      "DIVISLAB": "https://www.moneycontrol.com/india/stockpricequote/pharmaceuticals/divislaboratories/DL03",
+      "POWERGRID": "https://www.moneycontrol.com/india/stockpricequote/power-generationdistribution/powergridcorporationindia/PGC",
+      "HOMEFIRST": "https://www.moneycontrol.com/india/stockpricequote/finance-housing/homefirstfinancecompanyindia/HFF",
+      "ICICIBANK": "https://www.moneycontrol.com/india/stockpricequote/banks-private-sector/icicibank/ICI02",
+      "HDFCBANK": "https://www.moneycontrol.com/india/stockpricequote/banks-private-sector/hdfcbank/HDF01",
+      "ETERNAL": "https://www.moneycontrol.com/india/stockpricequote/online-services/eternal/Z",
+      "FEDERALBNK": "https://www.moneycontrol.com/india/stockpricequote/banks-private-sector/federalbank/FB",
+      "PRESTIGE": "https://www.moneycontrol.com/india/stockpricequote/constructioncontracting-real-estate/prestigeestatesprojects/PEP02",
+      "COFORGE": "https://www.moneycontrol.com/india/stockpricequote/computers-software/coforge/NII02",
+      "MEESHO": "https://www.moneycontrol.com/india/stockpricequote/retailing/meesho/ML13",
+      "MAXHEALTH": "https://www.moneycontrol.com/india/stockpricequote/hospitalhealthcare-services/maxhealthcareinstitute/MHI",
+      "SAILIFE": "https://www.moneycontrol.com/india/stockpricequote/pharmaceuticalsdrugs/sailifesciences/SLS03",
+      "BHARTIARTL": "https://www.moneycontrol.com/india/stockpricequote/telecommunications-service/bhartiairtel/BA08",
+      "LT": "https://www.moneycontrol.com/india/stockpricequote/infrastructure-general/larsentoubro/LT",
+      "CPPLUS": "https://www.moneycontrol.com/india/stockpricequote/diversified/adityainfotech/AIL10",
+      "ACUTAAS": "https://www.moneycontrol.com/india/stockpricequote/speciality-chemicals/acutaaschemicals/AO05",
+      "ANANDRATHI": "https://www.moneycontrol.com/india/stockpricequote/finance-investment/anandrathiwealth/ARW",
+      "CUB": "https://www.moneycontrol.com/india/stockpricequote/banks-private-sector/cityunionbank/CUB",
+      "CANFINHOME": "https://www.moneycontrol.com/india/stockpricequote/finance-housing/canfinhomes/CFH",
+      "IOC": "https://www.moneycontrol.com/india/stockpricequote/refineries/indianoilcorporation/IOC",
+      "RVNL": "https://www.moneycontrol.com/india/stockpricequote/miscellaneous/railvikasnigam/RVN",
+      "IRCON": "https://www.moneycontrol.com/india/stockpricequote/engineering-heavy/irconinternational/II07",
+      "SBCL": "https://www.moneycontrol.com/india/stockpricequote/steel-mediumsmall/shivalikbimetalcontrols/SBC01",
+      "BOSCHLTD": "https://www.moneycontrol.com/india/stockpricequote/auto-ancillaries/bosch/B05",
+      "BHARATFORG": "https://www.moneycontrol.com/india/stockpricequote/castingsforgings/bharatforge/BF03",
+      "BASF": "https://www.moneycontrol.com/india/stockpricequote/chemicals/basfindia/BAS"
+};
+
+    function getMoneycontrolUrl(symbol) {
+      return MONEYCONTROL_URLS[symbol] || ('https://www.moneycontrol.com/stocks/cptmarket/compsearchnew.php?search_data=' + encodeURIComponent(symbol));
+    }
+
+    function mcButtonHTML(symbol) {
+      const url = getMoneycontrolUrl(symbol);
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" title="Open ${symbol} on Moneycontrol" class="mc-link inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:hover:bg-sky-900/70 dark:text-sky-300 border border-sky-200/80 dark:border-sky-800/80 transition"><span>MC</span><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></a>`;
+    }
+
+    function capBadgeHTML(cap) {
+      const cls =
+        cap === 'Large' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300' :
+        cap === 'Mid' ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/70 dark:text-purple-300' :
+        'bg-teal-100 text-teal-800 dark:bg-teal-950/70 dark:text-teal-300';
+      return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}">${cap}</span>`;
+    }
+    function pctClass(val) {
+      return val >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+    }
+    function signPct(val) {
+      return (val >= 0 ? '+' : '') + val.toFixed(2) + '%';
+    }
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+    function isDark() {
+      return document.documentElement.classList.contains('dark');
+    }
+    function chartTextColor() {
+      return isDark() ? '#cbd5e1' : '#475569';
+    }
+    function chartGridColor() {
+      return isDark() ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)';
+    }
+
+    // =========================================================================
+    // RENDER: VIEW 1 (MF vs Delivery Position Report)
+    // =========================================================================
+    function renderCrossMatch() {
+      const evaluated = APP_DATA.nseStocks.map(s => ({ ...s, eval: evaluateStock(s) }));
+      const exact = evaluated.filter(s => s.eval.isExact);
+      const close = evaluated.filter(s => s.eval.isClose).sort((a, b) => b.wma_ratio - a.wma_ratio);
+      const loosened = evaluated.filter(s => s.eval.isLoosened).sort((a, b) => b.vol_ratio - a.vol_ratio);
+
+      document.getElementById('kpi-pool').textContent = String(evaluated.length);
+      document.getElementById('kpi-exact').textContent = String(exact.length);
+      document.getElementById('kpi-close').textContent = String(close.length);
+      document.getElementById('kpi-loosened').textContent = String(loosened.length);
+
+      document.getElementById('badge-exact-count').textContent = `${exact.length} exact ${exact.length === 1 ? 'match' : 'matches'}`;
+      document.getElementById('badge-close-count').textContent = `${close.length} ${close.length === 1 ? 'match' : 'matches'}`;
+      document.getElementById('badge-loosened-count').textContent = `${loosened.length} ${loosened.length === 1 ? 'match' : 'matches'}`;
+
+      // Section 1: Exact Matches
+      const exactContainer = document.getElementById('exact-matches-container');
+      if (exact.length === 0) {
+        exactContainer.innerHTML = `
+          <div class="flex items-start gap-2.5 text-slate-600 dark:text-slate-300">
+            <i data-lucide="info" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+            <p><strong>0 exact matches.</strong> None of the ${evaluated.length} shares in the standalone NSE Delivery Position Analysis report currently appear inside the Current MF Analysis Top-15 combined table.</p>
+          </div>`;
+      } else {
+        exactContainer.innerHTML = exact.map(s => `<div class="flex items-center gap-2 font-semibold"><span>${s.name} (${s.symbol})</span>${mcButtonHTML(s.symbol)}</div>`).join('');
+      }
+
+      // Section 2: Close Matches
+      const closeBody = document.getElementById('tbody-close-matches');
+      if (close.length === 0) {
+        closeBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No shares currently meet all 5 Close-Match rules.</td></tr>`;
+      } else {
+        closeBody.innerHTML = close.map(s => {
+          const mfStr = s.mfHoldings.filter(m => m.weight >= 1.0).map(m => `${m.fund} (${m.weight.toFixed(2)}%)`).join(', ');
+          return `
+            <tr data-symbol="${s.symbol}" class="stock-row cursor-pointer hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-semibold text-slate-900 dark:text-white">${s.name}</span>
+                  ${capBadgeHTML(s.cap)}
+                  ${mcButtonHTML(s.symbol)}
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${s.symbol}</div>
+              </td>
+              <td class="py-3 px-3 text-slate-700 dark:text-slate-300">${s.business}</td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <span class="font-bold text-emerald-600 dark:text-emerald-400">${s.wma_ratio.toFixed(2)}x</span>
+                <div class="text-[10px] text-slate-500">${formatIntIN(s.f5_wma)} &rarr; ${formatIntIN(s.l5_wma)}</div>
+              </td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <span class="font-semibold">${s.deliv_pct_10.toFixed(1)}%</span>
+                <div class="text-[10px] text-slate-500">${s.s55_10}/10 &gt;55% (L5: ${s.s55_l5}/5)</div>
+              </td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <div>${formatINR(s.f5_vwap)} &rarr; ${formatINR(s.l5_vwap)}</div>
+                <div class="text-[11px] font-semibold ${pctClass(s.vwap_chg)}">${signPct(s.vwap_chg)}</div>
+              </td>
+              <td class="py-3 px-4 text-xs text-slate-700 dark:text-slate-300">${mfStr}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      // Section 3: Loosened Matches
+      const loosenedBody = document.getElementById('tbody-loosened-matches');
+      if (loosened.length === 0) {
+        loosenedBody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-500">No shares currently meet the Loosened-Match rules.</td></tr>`;
+      } else {
+        loosenedBody.innerHTML = loosened.map(s => `
+          <tr data-symbol="${s.symbol}" class="stock-row cursor-pointer hover:bg-amber-50/50 dark:hover:bg-amber-950/20 transition">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-semibold text-slate-900 dark:text-white">${s.name}</span>
+                ${capBadgeHTML(s.cap)}
+                ${mcButtonHTML(s.symbol)}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${s.symbol}</div>
+            </td>
+            <td class="py-3 px-3 text-slate-700 dark:text-slate-300">${s.business}</td>
+            <td class="py-3 px-3 text-right tabular-nums">
+              <span class="font-bold text-amber-600 dark:text-amber-400">${s.vol_ratio.toFixed(2)}x</span>
+              <div class="text-[10px] text-slate-500">${formatIntIN(s.f5_avg_vol)} &rarr; ${formatIntIN(s.l5_avg_vol)}</div>
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums">
+              <span class="font-semibold">${s.deliv_pct_10.toFixed(1)}%</span>
+              <div class="text-[10px] text-slate-500">${s.s50_10}/10 &gt;50% (L5: ${s.s50_l5}/5)</div>
+            </td>
+            <td class="py-3 px-3 text-right tabular-nums">
+              <div>${formatINR(s.f5_vwap)} &rarr; ${formatINR(s.l5_vwap)}</div>
+              <div class="text-[11px] font-semibold ${pctClass(s.vwap_chg)}">${signPct(s.vwap_chg)}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="flex flex-wrap gap-1">
+                ${s.eval.missedClose.map(m => `<span class="inline-block px-2 py-0.5 rounded bg-amber-100/80 dark:bg-amber-950/70 text-amber-900 dark:text-amber-300 text-[11px] font-medium">${m}</span>`).join('')}
+              </div>
+            </td>
+          </tr>`).join('');
+      }
+
+      // Section 4: Grouped MF Standing Summary
+      const summaryEl = document.getElementById('mf-standing-summary');
+      const formatStandingLine = (s) => {
+        const mfList = s.mfHoldings.filter(m => m.weight >= 1.0).map(m => {
+          const c3 = m.cagr3y != null ? `${m.cagr3y.toFixed(2)}% 3Y` : 'N/A';
+          const c5 = m.cagr5y != null ? `${m.cagr5y.toFixed(2)}% 5Y` : 'N/A';
+          return `<strong>${m.fund}</strong> (${m.weight.toFixed(2)}% wt &middot; ${m.stars} &middot; ${c3} / ${c5} CAGR)`;
+        }).join(' + ');
+        return `
+          <div class="flex flex-wrap items-baseline justify-between gap-2 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
+            <div class="text-slate-700 dark:text-slate-300 flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-slate-900 dark:text-white">${s.name}</span> (${s.cap}) ${mcButtonHTML(s.symbol)}: <span>${mfList}</span>
+            </div>
+            <span class="shrink-0 px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold text-xs tabular-nums">
+              Score: ${s.mfScorePp != null ? s.mfScorePp.toFixed(2) + ' pp' : '—'}
+            </span>
+          </div>`;
+      };
+
+      summaryEl.innerHTML = `
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-1.5">Close Match</div>
+          ${close.length ? close.map(formatStandingLine).join('') : '<div class="text-xs text-slate-500">None</div>'}
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1.5">Loosened Match</div>
+          ${loosened.length ? loosened.map(formatStandingLine).join('') : '<div class="text-xs text-slate-500">None</div>'}
+        </div>`;
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // RENDER: VIEW 2 (NSE Delivery Position Analysis)
+    // =========================================================================
+    function getFilteredNSE() {
+      const q = state.nseSearch.trim().toLowerCase();
+      return APP_DATA.nseStocks
+        .filter(s => state.nseCap === 'All' || s.cap === state.nseCap)
+        .filter(s => !q || s.name.toLowerCase().includes(q) || s.symbol.toLowerCase().includes(q) || s.business.toLowerCase().includes(q))
+        .sort((a, b) => b[state.nseSort] - a[state.nseSort]);
+    }
+
+    function renderNSEDelivery() {
+      const list = getFilteredNSE();
+      const tbody = document.getElementById('tbody-nse-delivery');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">No stocks match the current filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map(s => {
+          const ev = evaluateStock(s);
+          const tierDot = ev.isClose
+            ? '<span title="Close Match" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>'
+            : ev.isLoosened
+            ? '<span title="Loosened Match" class="inline-block w-2 h-2 rounded-full bg-amber-500"></span>'
+            : '';
+          return `
+            <tr data-symbol="${s.symbol}" class="stock-row cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${tierDot}
+                  <span class="font-semibold text-slate-900 dark:text-white">${s.name}</span>
+                  ${capBadgeHTML(s.cap)}
+                  ${mcButtonHTML(s.symbol)}
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">${s.symbol}</div>
+              </td>
+              <td class="py-3 px-3 text-slate-700 dark:text-slate-300">${s.business}</td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <span class="font-bold ${s.vol_ratio >= 1.0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'}">${s.vol_ratio.toFixed(2)}x</span>
+                <div class="text-[10px] text-slate-500">WMA: ${s.wma_ratio.toFixed(2)}x</div>
+              </td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <span class="font-semibold">${s.deliv_pct_10.toFixed(1)}%</span>
+                <span class="text-[11px] text-slate-500">(${s.streak_50_gte}/10)</span>
+              </td>
+              <td class="py-3 px-3 text-right tabular-nums text-slate-700 dark:text-slate-300">&#8377;${formatIntIN(s.deliv_val_cr)} Cr</td>
+              <td class="py-3 px-3 text-right tabular-nums">
+                <div>${formatINR(s.p0)} &rarr; ${formatINR(s.p5)}</div>
+                <div class="text-[11px] font-medium ${pctClass(s.f5_chg)}">${signPct(s.f5_chg)}</div>
+              </td>
+              <td class="py-3 px-4 text-right tabular-nums">
+                <div>${formatINR(s.p5)} &rarr; ${formatINR(s.p10)}</div>
+                <div class="text-[11px] font-semibold ${pctClass(s.l5_chg)}">${signPct(s.l5_chg)}</div>
+              </td>
+            </tr>`;
+        }).join('');
+      }
+
+      // Render comparative Chart.js
+      if (charts.nseRatios) charts.nseRatios.destroy();
+      const ctx = document.getElementById('chart-nse-ratios').getContext('2d');
+      charts.nseRatios = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: list.map(s => s.name),
+          datasets: [
+            {
+              label: '5d Simple Vol Ratio (x)',
+              data: list.map(s => s.vol_ratio),
+              backgroundColor: 'rgba(79, 70, 229, 0.85)',
+              borderRadius: 4
+            },
+            {
+              label: '5d WMA Vol Ratio (x)',
+              data: list.map(s => s.wma_ratio),
+              backgroundColor: 'rgba(16, 185, 129, 0.85)',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: chartTextColor(), boxWidth: 12, font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: chartTextColor(), font: { size: 11 } }, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: { color: chartTextColor(), callback: v => v + 'x' },
+              grid: { color: chartGridColor() }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // RENDER: VIEW 3 (Current MF Analysis)
+    // =========================================================================
+    function getFilteredMF() {
+      const q = state.mfSearch.trim().toLowerCase();
+      return APP_DATA.mfTop15
+        .filter(s => state.mfCap === 'All' || s.cap === state.mfCap)
+        .filter(s => !q || s.name.toLowerCase().includes(q) || s.symbol.toLowerCase().includes(q) || s.business.toLowerCase().includes(q) || s.why.toLowerCase().includes(q))
+        .sort((a, b) => b[state.mfSort] - a[state.mfSort]);
+    }
+
+    function renderCurrentMF() {
+      const list = getFilteredMF();
+      const tbody = document.getElementById('tbody-current-mf');
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-500">No stocks match the current filter.</td></tr>`;
+      } else {
+        tbody.innerHTML = list.map((s, idx) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-[11px] font-bold text-slate-400 w-5">#${idx + 1}</span>
+                <span class="font-semibold text-slate-900 dark:text-white">${s.name}</span>
+                ${capBadgeHTML(s.cap)}
+                ${mcButtonHTML(s.symbol)}
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-bold tabular-nums">${s.rating.toFixed(1)}/10</span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 pl-7">${s.symbol}</div>
+            </td>
+            <td class="py-3 px-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">${s.business}</td>
+            <td class="py-3 px-3 text-right font-bold tabular-nums text-indigo-600 dark:text-indigo-400 whitespace-nowrap">${s.scoreLabel}</td>
+            <td class="py-3 px-4 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${s.why}</td>
+          </tr>`).join('');
+      }
+
+      if (charts.mfScores) charts.mfScores.destroy();
+      const ctx = document.getElementById('chart-mf-scores').getContext('2d');
+      charts.mfScores = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: list.map(s => `${s.name} (${s.cap})`),
+          datasets: [{
+            label: 'Contribution Score (pp)',
+            data: list.map(s => s.score),
+            backgroundColor: list.map(s =>
+              s.cap === 'Large' ? 'rgba(59, 130, 246, 0.85)' :
+              s.cap === 'Mid' ? 'rgba(147, 51, 234, 0.85)' :
+              'rgba(20, 184, 166, 0.85)'
+            ),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { color: chartTextColor(), callback: v => v + ' pp' },
+              grid: { color: chartGridColor() }
+            },
+            y: {
+              ticks: { color: chartTextColor(), font: { size: 11 } },
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // STOCK DEEP-DIVE MODAL
+    // =========================================================================
+    function getReportMembership(symbol) {
+      const tags = [];
+      const nseMatch = (APP_DATA.nseStocks || []).find(s => s.symbol === symbol);
+      if (nseMatch) {
+        const ev = evaluateStock(nseMatch);
+        if (ev.isExact) tags.push('Exact Match');
+        else if (ev.isClose) tags.push('Close Match');
+        else if (ev.isLoosened) tags.push('Loosened Match');
+        tags.push('NSE Delivery');
+      }
+      const mfMatch = (APP_DATA.mfTop15 || []).find(m => m.symbol === symbol);
+      if (mfMatch) {
+        tags.push('MF Top-15');
+      }
+      return tags;
+    }
+
+    function isPriorityCorpAction(c) {
+      if (c.type === 'Bonus / Split' || c.isRights) return true;
+      const d = (c.detail || '').toLowerCase();
+      return d.includes('bonus') || d.includes('split') || d.includes('rights issue');
+    }
+
+    function getFilteredCorpActions() {
+      const q = state.corpSearch.trim().toLowerCase();
+      return (APP_DATA.corporateActions || [])
+        .map(c => {
+          const reportTags = getReportMembership(c.symbol);
+          return {
+            ...c,
+            reportTags,
+            inReports: reportTags.length > 0,
+            isPriority: isPriorityCorpAction(c)
+          };
+        })
+        .filter(c => {
+          if (state.corpScope === 'Watchlist') return c.inReports;
+          if (state.corpScope === 'Upcoming') return c.status === 'Upcoming';
+          if (state.corpScope === 'Recent') return c.status === 'Recent';
+          return true;
+        })
+        .filter(c => state.corpType === 'All' || c.type === state.corpType)
+        .filter(c => !q || c.company.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q) || c.detail.toLowerCase().includes(q) || c.type.toLowerCase().includes(q))
+        .sort((a, b) => {
+          // 1. Bonus Issue, Stock Split, Rights Issue ALWAYS at top
+          if (a.isPriority !== b.isPriority) return a.isPriority ? -1 : 1;
+          // 2. Common in user's analysis reports boosted next
+          if (a.inReports !== b.inReports) return a.inReports ? -1 : 1;
+          // 3. Upcoming before Recent
+          if (a.status !== b.status) return a.status === 'Upcoming' ? -1 : 1;
+          return 0;
+        });
+    }
+
+    function actionTypeBadgeHTML(type, isPriority) {
+      const cls =
+        type === 'Bonus / Split' ? 'bg-purple-100 text-purple-800 dark:bg-purple-950/80 dark:text-purple-300 ring-1 ring-purple-300/70 dark:ring-purple-700/60' :
+        (type === 'Buyback / Rights' && isPriority) ? 'bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-950/80 dark:text-fuchsia-300 ring-1 ring-fuchsia-300/70 dark:ring-fuchsia-700/60' :
+        type === 'Dividend' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300' :
+        type === 'Buyback / Rights' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300' :
+        type === 'Board / Results' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/70 dark:text-blue-300' :
+        'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
+      const label = (type === 'Buyback / Rights' && isPriority) ? 'Rights Issue' : type;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${cls}">${isPriority ? '&#9733; ' : ''}${label}</span>`;
+    }
+
+    function renderCorpActions() {
+      const list = getFilteredCorpActions();
+      const tbody = document.getElementById('tbody-corp-actions');
+
+      // Update count on Tracked Report Stocks filter pill
+      const commonCount = (APP_DATA.corporateActions || []).filter(c => getReportMembership(c.symbol).length > 0).length;
+      const watchlistBtn = document.querySelector('#corp-scope-filters button[data-scope="Watchlist"]');
+      if (watchlistBtn) {
+        watchlistBtn.textContent = `Common in My Reports (${commonCount})`;
+      }
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">No corporate actions match the selected filters.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(c => {
+        const rowHighlight = c.inReports
+          ? 'bg-indigo-50/75 dark:bg-indigo-950/35 hover:bg-indigo-100/70 dark:hover:bg-indigo-950/55 border-l-4 border-l-indigo-600 dark:border-l-indigo-400'
+          : c.isPriority
+          ? 'bg-purple-50/40 dark:bg-purple-950/15 hover:bg-purple-50/80 dark:hover:bg-purple-950/30 border-l-4 border-l-purple-500'
+          : 'hover:bg-slate-50 dark:hover:bg-slate-800/50';
+        const reportBadges = c.reportTags.map(tag => {
+          const bCls = tag === 'Close Match'
+            ? 'bg-emerald-600 text-white'
+            : tag === 'Loosened Match'
+            ? 'bg-amber-600 text-white'
+            : 'bg-indigo-600 text-white';
+          return `<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold shadow-sm ${bCls}">In Report: ${tag}</span>`;
+        }).join('');
+        const statusBadge = c.status === 'Upcoming'
+          ? '<span class="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">Upcoming</span>'
+          : '<span class="text-[10px] font-medium text-slate-400">Recent</span>';
+        const mcBtn = MONEYCONTROL_URLS[c.symbol] ? mcButtonHTML(c.symbol) : '';
+        return `
+          <tr class="${rowHighlight} transition">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900 dark:text-white">${c.company}</span>
+                ${mcBtn}
+                ${reportBadges}
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">${c.symbol}</div>
+            </td>
+            <td class="py-3 px-3">${actionTypeBadgeHTML(c.type, c.isPriority)}</td>
+            <td class="py-3 px-3 whitespace-nowrap tabular-nums">
+              <div class="font-semibold text-slate-800 dark:text-slate-200">${c.date}</div>
+              <div>${statusBadge}</div>
+            </td>
+            <td class="py-3 px-3 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">${c.detail}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300">
+                <span>${c.source}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              </a>
+            </td>
+          </tr>`;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openStockModal(symbol) {
+      const s = APP_DATA.nseStocks.find(x => x.symbol === symbol);
+      if (!s) return;
+      state.selectedSymbol = symbol;
+      const ev = evaluateStock(s);
+
+      document.getElementById('modal-title').textContent = `${s.name} (${s.symbol})`;
+      document.getElementById('modal-mc-link').href = getMoneycontrolUrl(s.symbol);
+      const capEl = document.getElementById('modal-cap-badge');
+      capEl.textContent = `${s.cap} Cap`;
+      capEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold ' + (
+        s.cap === 'Large' ? 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300' :
+        s.cap === 'Mid' ? 'bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300' :
+        'bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300'
+      );
+
+      const tierEl = document.getElementById('modal-tier-badge');
+      tierEl.textContent = ev.tier;
+      tierEl.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold ' + (
+        ev.isClose ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
+        ev.isLoosened ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' :
+        'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+      );
+
+      document.getElementById('modal-subtitle').textContent = `${s.business} · 10-Day Delivery Value: ₹${formatIntIN(s.deliv_val_cr)} Cr · Close: ${formatINR(s.p10)}`;
+
+      document.getElementById('modal-kpis').innerHTML = `
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-200/70 dark:border-slate-800">
+          <div class="text-[11px] text-slate-500">5d WMA Vol Ratio</div>
+          <div class="text-base font-bold tabular-nums ${s.wma_ratio > 1 ? 'text-emerald-600 dark:text-emerald-400' : ''}">${s.wma_ratio.toFixed(2)}x</div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-200/70 dark:border-slate-800">
+          <div class="text-[11px] text-slate-500">5d Simple Vol Ratio</div>
+          <div class="text-base font-bold tabular-nums ${s.vol_ratio > 1 ? 'text-indigo-600 dark:text-indigo-400' : ''}">${s.vol_ratio.toFixed(2)}x</div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-200/70 dark:border-slate-800">
+          <div class="text-[11px] text-slate-500">10d Weighted Deliv %</div>
+          <div class="text-base font-bold tabular-nums">${s.deliv_pct_10.toFixed(1)}%</div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800/50 rounded-xl p-3 border border-slate-200/70 dark:border-slate-800">
+          <div class="text-[11px] text-slate-500">VWAP Shift (F5 &rarr; L5)</div>
+          <div class="text-base font-bold tabular-nums ${pctClass(s.vwap_chg)}">${signPct(s.vwap_chg)}</div>
+        </div>`;
+
+      const rulesList = [
+        { name: 'Rule 1: VWAP Increase', pass: ev.r1, detail: `${formatINR(s.f5_vwap)} → ${formatINR(s.l5_vwap)} (${signPct(s.vwap_chg)})` },
+        { name: 'Rule 2: 5d WMA Vol > 1.0x', pass: ev.r2, detail: `${s.wma_ratio.toFixed(2)}x (Simple avg: ${s.vol_ratio.toFixed(2)}x)` },
+        { name: 'Rule 3: MF Weight >= 1.0%', pass: ev.r3, detail: s.mfHoldings.length ? s.mfHoldings.map(m => `${m.fund}: ${m.weight}%`).join(', ') : 'No ≥1% Top MF holding' },
+        { name: 'Rule 4: Streak >=7/10 & >=3/5', pass: ev.r4, detail: `>55%: ${s.s55_10}/10 (L5: ${s.s55_l5}/5) · >50%: ${s.s50_10}/10 (L5: ${s.s50_l5}/5)` },
+        { name: 'Rule 5: 10d Deliv > 55%', pass: s.deliv_pct_10 > 55.0, detail: `10d Weighted Avg: ${s.deliv_pct_10.toFixed(1)}%` }
+      ];
+
+      document.getElementById('modal-rule-audit').innerHTML = rulesList.map(r => `
+        <div class="flex items-start gap-2.5 p-2.5 rounded-lg border ${r.pass ? 'bg-emerald-50/60 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900' : 'bg-rose-50/50 border-rose-200 dark:bg-rose-950/20 dark:border-rose-900'}">
+          <span class="mt-0.5 text-[11px] font-bold ${r.pass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+          <div>
+            <div class="font-semibold text-slate-900 dark:text-white">${r.name}</div>
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">${r.detail}</div>
+          </div>
+        </div>`).join('');
+
+      const modal = document.getElementById('stock-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      // Render Modal Charts
+      if (charts.modalDelivPct) charts.modalDelivPct.destroy();
+      charts.modalDelivPct = new Chart(document.getElementById('chart-modal-deliv-pct').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: s.daily.map(d => d.date),
+          datasets: [{
+            label: 'Delivery %',
+            data: s.daily.map(d => d.deliv_per),
+            backgroundColor: s.daily.map(d => d.deliv_per > 55 ? 'rgba(16, 185, 129, 0.85)' : d.deliv_per > 50 ? 'rgba(245, 158, 11, 0.85)' : 'rgba(244, 63, 94, 0.75)'),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: chartTextColor(), font: { size: 10 } }, grid: { display: false } },
+            y: { beginAtZero: true, max: 100, ticks: { color: chartTextColor(), callback: v => v + '%' }, grid: { color: chartGridColor() } }
+          }
+        }
+      });
+
+      if (charts.modalDelivQty) charts.modalDelivQty.destroy();
+      charts.modalDelivQty = new Chart(document.getElementById('chart-modal-deliv-qty').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: s.daily.map(d => d.date),
+          datasets: [{
+            label: 'Delivered Qty',
+            data: s.daily.map(d => d.deliv_qty),
+            backgroundColor: s.daily.map((_, i) => i < 5 ? 'rgba(100, 116, 139, 0.65)' : 'rgba(79, 70, 229, 0.88)'),
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: chartTextColor(), font: { size: 10 } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: chartTextColor(), font: { size: 10 } }, grid: { color: chartGridColor() } }
+          }
+        }
+      });
+    }
+
+    function closeStockModal() {
+      const modal = document.getElementById('stock-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.selectedSymbol = null;
+    }
+
+    // =========================================================================
+    // TAB SWITCHING & RENDER ALL
+    // =========================================================================
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      ['cross_match', 'nse_delivery', 'current_mf', 'corp_actions'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const sec = document.getElementById(`view-${t}`);
+        const active = t === tab;
+        btn.setAttribute('aria-selected', String(active));
+        if (active) {
+          btn.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400', 'font-semibold');
+          btn.classList.remove('border-transparent', 'text-slate-600', 'dark:text-slate-400', 'font-medium');
+          sec.classList.remove('hidden');
+        } else {
+          btn.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400', 'font-semibold');
+          btn.classList.add('border-transparent', 'text-slate-600', 'dark:text-slate-400', 'font-medium');
+          sec.classList.add('hidden');
+        }
+      });
+      if (tab === 'cross_match') renderCrossMatch();
+      if (tab === 'nse_delivery') renderNSEDelivery();
+      if (tab === 'current_mf') renderCurrentMF();
+      if (tab === 'corp_actions') renderCorpActions();
+    }
+
+    // =========================================================================
+    // CSV EXPORT & JSON IMPORT
+    // =========================================================================
+    function triggerBlobDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${filename}`);
+    }
+
+    function rowsToCSV(rows) {
+      return rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    }
+
+    function downloadNseDailyCSV() {
+      const rows = [['Date', 'Symbol', 'Stock', 'Cap', 'Core Business', 'Close (INR)', 'Avg Price / VWAP (INR)', 'Delivery Qty', 'Delivery %']];
+      APP_DATA.nseStocks.forEach(s => {
+        (s.daily || []).forEach(d => {
+          rows.push([d.date, s.symbol, s.name, s.cap, s.business, d.close, d.avg_price, d.deliv_qty, d.deliv_per]);
+        });
+      });
+      triggerBlobDownload(rowsToCSV(rows), 'nse_10day_daily_source_data.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function downloadFullJSON() {
+      triggerBlobDownload(JSON.stringify(APP_DATA, null, 2), 'india_equity_reports_snapshot.json', 'application/json;charset=utf-8;');
+    }
+
+    function downloadCrossMatchCSV() {
+      const rows = [['Tier', 'Stock', 'Symbol', 'Cap', 'Core Business', '5d WMA Ratio', '5d Simple Ratio', '10d Deliv %', 'VWAP First 5d', 'VWAP Last 5d', 'VWAP Chg %', 'Missed Close Rules']];
+      APP_DATA.nseStocks.forEach(s => {
+        const ev = evaluateStock(s);
+        if (ev.isExact || ev.isClose || ev.isLoosened) {
+          rows.push([ev.tier, s.name, s.symbol, s.cap, s.business, s.wma_ratio, s.vol_ratio, s.deliv_pct_10, s.f5_vwap, s.l5_vwap, s.vwap_chg, ev.missedClose.join('; ')]);
+        }
+      });
+      triggerBlobDownload(rowsToCSV(rows), 'mf_vs_delivery_position_report.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function downloadNseSummaryCSV() {
+      const rows = [['Stock', 'Symbol', 'Cap', 'Core Business', '5d Vol Ratio', '5d WMA Ratio', '10d Avg Deliv %', 'Streak >=50%', '10d Val Cr', 'First 5d Chg %', 'Last 5d Chg %']];
+      APP_DATA.nseStocks.forEach(s => {
+        rows.push([s.name, s.symbol, s.cap, s.business, s.vol_ratio, s.wma_ratio, s.deliv_pct_10, `${s.streak_50_gte}/10`, s.deliv_val_cr, s.f5_chg, s.l5_chg]);
+      });
+      triggerBlobDownload(rowsToCSV(rows), 'nse_delivery_position_analysis.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function downloadMfTop15CSV() {
+      const rows = [['Rank', 'Stock', 'Symbol', 'Cap', 'Rating', 'Core Business', 'Contribution Score (pp)', 'Why']];
+      APP_DATA.mfTop15.forEach((s, i) => {
+        rows.push([i + 1, s.name, s.symbol, s.cap, s.rating, s.business, s.scoreLabel, s.why]);
+      });
+      triggerBlobDownload(rowsToCSV(rows), 'current_mf_analysis.csv', 'text/csv;charset=utf-8;');
+    }
+
+    function openSourceDataModal() {
+      renderSourceData();
+      const m = document.getElementById('source-data-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeSourceDataModal() {
+      const m = document.getElementById('source-data-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function renderSourceData() {
+      const tradingDates = [
+        { label: 'Dec 11, 2026', code: '11122026' },
+        { label: 'Dec 14, 2026', code: '14122026' },
+        { label: 'Dec 15, 2026', code: '15122026' },
+        { label: 'Dec 16, 2026', code: '16122026' },
+        { label: 'Dec 17, 2026', code: '17122026' },
+        { label: 'Dec 18, 2026', code: '18122026' },
+        { label: 'Dec 21, 2026', code: '21122026' },
+        { label: 'Dec 22, 2026', code: '22122026' },
+        { label: 'Dec 23, 2026', code: '23122026' },
+        { label: 'Dec 24, 2026', code: '24122026' }
+      ];
+      document.getElementById('nse-archive-links').innerHTML = tradingDates.map(d => `
+        <a href="https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_${d.code}.csv" target="_blank" rel="noopener noreferrer"
+          class="flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/30 transition">
+          <span class="font-medium text-slate-700 dark:text-slate-200">${d.label}</span>
+          <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400"></i>
+        </a>`).join('');
+      lucide.createIcons();
+    }
+
+    function exportActiveCSV() {
+      let rows = [];
+      let filename = 'report.csv';
+      if (state.activeTab === 'cross_match') {
+        filename = 'mf_vs_delivery_position_report.csv';
+        rows.push(['Tier', 'Stock', 'Symbol', 'Cap', 'Core Business', '5d WMA Ratio', '5d Simple Ratio', '10d Deliv %', 'VWAP First 5d', 'VWAP Last 5d', 'VWAP Chg %', 'Missed Close Rules']);
+        APP_DATA.nseStocks.forEach(s => {
+          const ev = evaluateStock(s);
+          if (ev.isExact || ev.isClose || ev.isLoosened) {
+            rows.push([ev.tier, s.name, s.symbol, s.cap, s.business, s.wma_ratio, s.vol_ratio, s.deliv_pct_10, s.f5_vwap, s.l5_vwap, s.vwap_chg, ev.missedClose.join('; ')]);
+          }
+        });
+      } else if (state.activeTab === 'nse_delivery') {
+        filename = 'nse_delivery_position_analysis.csv';
+        rows.push(['Stock', 'Symbol', 'Cap', 'Core Business', '5d Vol Ratio', '5d WMA Ratio', '10d Avg Deliv %', 'Streak >=50%', '10d Val Cr', 'First 5d Chg %', 'Last 5d Chg %']);
+        getFilteredNSE().forEach(s => {
+          rows.push([s.name, s.symbol, s.cap, s.business, s.vol_ratio, s.wma_ratio, s.deliv_pct_10, `${s.streak_50_gte}/10`, s.deliv_val_cr, s.f5_chg, s.l5_chg]);
+        });
+
+      } else if (state.activeTab === 'corp_actions') {
+        filename = 'corporate_actions_news.csv';
+        rows.push(['Company', 'Symbol', 'Action Type', 'Status', 'Tracked Tag', 'Key / Ex-Date', 'Details', 'Source']);
+        getFilteredCorpActions().forEach(c => {
+          rows.push([c.company, c.symbol, c.type, c.status, (c.reportTags || []).join('; '), c.date, c.detail, c.source]);
+        });
+      } else {
+        filename = 'current_mf_analysis.csv';
+        rows.push(['Rank', 'Stock', 'Symbol', 'Cap', 'Rating', 'Core Business', 'Contribution Score (pp)', 'Why']);
+        getFilteredMF().forEach((s, i) => {
+          rows.push([i + 1, s.name, s.symbol, s.cap, s.rating, s.business, s.scoreLabel, s.why]);
+        });
+      }
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${filename}`);
+    }
+
+    function handleImportJSON(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.nseStocks) || !Array.isArray(parsed.mfTop15)) {
+            showToast('Invalid JSON: expected nseStocks and mfTop15 arrays.');
+            return;
+          }
+          APP_DATA = parsed;
+          if (APP_DATA.meta && APP_DATA.meta.refreshedAt) {
+            document.getElementById('freshness-label').textContent = `Imported: ${APP_DATA.meta.refreshedAt} · NSE: ${APP_DATA.meta.nseWindow || ''}`;
+          }
+          setActiveTab(state.activeTab);
+          showToast('Loaded fresh report data from JSON.');
+        } catch (err) {
+          showToast('Could not parse JSON file.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // LIVE REFRESH ENGINE (Live Fetch Attempt + NSE CSV Parser + Feed URL)
+    // =========================================================================
+    function openRefreshModal(statusMsg) {
+      if (statusMsg) {
+        document.getElementById('refresh-status-banner').textContent = statusMsg;
+      }
+      const m = document.getElementById('refresh-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeRefreshModal() {
+      const m = document.getElementById('refresh-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    async function handleRefreshClick() {
+      const btn = document.getElementById('btn-refresh-data');
+      const icon = document.getElementById('icon-refresh');
+      btn.disabled = true;
+      icon.classList.add('animate-spin');
+
+      // Check if user saved a custom feed URL first
+      let savedFeed = '';
+      try { savedFeed = localStorage.getItem('equity_suite_feed_url') || ''; } catch (e) {}
+      if (savedFeed) {
+        document.getElementById('input-feed-url').value = savedFeed;
+      }
+
+      try {
+        // 1. Try co-hosted GitHub Pages live feed (./data/latest_data.json)
+        if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+          const okLocal = await fetchFromRelativeFeed('./data/latest_data.json?t=' + Date.now(), false);
+          if (okLocal) {
+            btn.disabled = false;
+            icon.classList.remove('animate-spin');
+            return;
+          }
+        }
+        if (savedFeed) {
+          const ok = await fetchFromFeedUrl(savedFeed, true);
+          if (ok) {
+            btn.disabled = false;
+            icon.classList.remove('animate-spin');
+            return;
+          }
+        }
+        // Attempt direct live probe to latest NSE Bhavcopy archive
+        const now = new Date();
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const yyyy = now.getFullYear();
+        const probeUrl = `https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_${dd}${mm}${yyyy}.csv`;
+        const resp = await fetch(probeUrl, { mode: 'cors' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const text = await resp.text();
+        if (text && text.includes('DELIV_QTY')) {
+          showToast('Live NSE archive reachable! Processing...');
+          btn.disabled = false;
+          icon.classList.remove('animate-spin');
+          return;
+        }
+        throw new Error('Unexpected response');
+      } catch (err) {
+        btn.disabled = false;
+        icon.classList.remove('animate-spin');
+        const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        openRefreshModal(`Checked at ${ts}: NSE archives block direct browser downloads from web pages. Use any of the 3 instant refresh options below to load fresh live data.`);
+      }
+    }
+
+    async function fetchFromRelativeFeed(relUrl, silent) {
+      try {
+        const res = await fetch(relUrl, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const parsed = await res.json();
+        if (!Array.isArray(parsed.nseStocks) || !Array.isArray(parsed.mfTop15)) return false;
+        APP_DATA = parsed;
+        const refreshed = APP_DATA.meta?.refreshedAt || new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        document.getElementById('freshness-label').textContent = `Auto-Updated: ${refreshed} · NSE: ${APP_DATA.meta?.nseWindow || 'Latest'}`;
+        setActiveTab(state.activeTab);
+        if (!silent) {
+          closeRefreshModal();
+          showToast(`Refreshed live data (${APP_DATA.nseStocks.length} NSE stocks · ${APP_DATA.meta?.nseWindow || 'Latest'}).`);
+        }
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function fetchFromFeedUrl(url, silentFail) {
+      if (!url || !url.startsWith('https://')) {
+        if (!silentFail) showToast('Please enter a valid https:// JSON feed URL.');
+        return false;
+      }
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const parsed = await res.json();
+        if (!Array.isArray(parsed.nseStocks) || !Array.isArray(parsed.mfTop15)) {
+          throw new Error('Missing nseStocks or mfTop15 arrays');
+        }
+        APP_DATA = parsed;
+        try { localStorage.setItem('equity_suite_feed_url', url); } catch (e) {}
+        const ts = new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        document.getElementById('freshness-label').textContent = `Live Feed Updated: ${ts} · NSE: ${APP_DATA.meta?.nseWindow || 'Latest'}`;
+        setActiveTab(state.activeTab);
+        closeRefreshModal();
+        showToast('Refreshed all 3 reports from live JSON feed.');
+        return true;
+      } catch (err) {
+        if (!silentFail) showToast('Could not fetch feed URL: ' + err.message);
+        return false;
+      }
+    }
+
+    function parseSimpleCSV(text) {
+      const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',');
+        if (cols.length < headers.length) continue;
+        const obj = {};
+        for (let j = 0; j < headers.length; j++) {
+          obj[headers[j]] = (cols[j] || '').trim().replace(/^"|"$/g, '');
+        }
+        out.push(obj);
+      }
+      return out;
+    }
+
+    async function handleNseCsvUpload(fileList) {
+      const files = Array.from(fileList || []);
+      if (files.length === 0) return;
+      const statusEl = document.getElementById('nse-csv-status');
+      statusEl.textContent = `Parsing ${files.length} CSV file(s)...`;
+
+      try {
+        // Read & sort files by embedded DDMMYYYY date if present, else filename
+        const parsedFiles = [];
+        for (const f of files) {
+          const txt = await f.text();
+          const m = f.name.match(/(\d{2})(\d{2})(\d{4})/);
+          const sortKey = m ? `${m[3]}-${m[2]}-${m[1]}` : f.name;
+          const label = m ? `${m[2]}-${m[1]}` : f.name.slice(0, 8);
+          parsedFiles.push({ sortKey, label, rows: parseSimpleCSV(txt) });
+        }
+        parsedFiles.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+        const recent = parsedFiles.slice(-10);
+
+        const existingMap = {};
+        APP_DATA.nseStocks.forEach(s => { existingMap[s.symbol] = s; });
+
+        const bySym = {};
+        recent.forEach(pf => {
+          pf.rows.forEach(r => {
+            const sym = r.SYMBOL;
+            const ser = r.SERIES;
+            if (!sym || ser !== 'EQ') return;
+            const num = k => {
+              const v = parseFloat(r[k]);
+              return Number.isFinite(v) ? v : 0;
+            };
+            if (!bySym[sym]) bySym[sym] = [];
+            bySym[sym].push({
+              date: pf.label,
+              prev_close: num('PREV_CLOSE'),
+              close: num('CLOSE_PRICE'),
+              avg_price: num('AVG_PRICE'),
+              ttl_trd: num('TTL_TRD_QNTY'),
+              turnover_lacs: num('TURNOVER_LACS'),
+              deliv_qty: num('DELIV_QTY'),
+              deliv_per: num('DELIV_PER')
+            });
+          });
+        });
+
+        const nDays = recent.length;
+        const half = Math.max(1, Math.floor(nDays / 2));
+        const qualifying = [];
+        Object.keys(bySym).forEach(sym => {
+          const days = bySym[sym];
+          if (days.length !== nDays) return;
+          const ttlTrd = days.reduce((a, d) => a + d.ttl_trd, 0);
+          const delivTot = days.reduce((a, d) => a + d.deliv_qty, 0);
+          if (ttlTrd <= 0 || delivTot <= 0) return;
+          const delivPct = (delivTot / ttlTrd) * 100;
+          const streak50Gte = days.filter(d => d.deliv_per >= 50).length;
+          const delivValCr = days.reduce((a, d) => a + (d.ttl_trd > 0 ? (d.deliv_qty / d.ttl_trd) * (d.turnover_lacs / 100) : 0), 0);
+          const f5 = days.slice(0, half);
+          const l5 = days.slice(-half);
+          const f5Deliv = f5.reduce((a, d) => a + d.deliv_qty, 0);
+          const l5Deliv = l5.reduce((a, d) => a + d.deliv_qty, 0);
+          if (f5Deliv <= 0 || l5Deliv <= 0) return;
+          const volRatio = l5Deliv / f5Deliv;
+          const p0 = f5[0].prev_close;
+          const p5 = f5[f5.length - 1].close;
+          const p10 = l5[l5.length - 1].close;
+          if (p0 <= 0 || p5 <= 0) return;
+          const f5Chg = ((p5 - p0) / p0) * 100;
+          const l5Chg = ((p10 - p5) / p5) * 100;
+          const c10Chg = ((p10 - p0) / p0) * 100;
+
+          const minStreak = Math.ceil(nDays * 0.8);
+          if (streak50Gte >= minStreak && delivValCr >= 100 && volRatio >= 0.5 && l5Chg > 0 && c10Chg > 0) {
+            const f5Vwap = f5.reduce((a, d) => a + d.avg_price * d.deliv_qty, 0) / f5Deliv;
+            const l5Vwap = l5.reduce((a, d) => a + d.avg_price * d.deliv_qty, 0) / l5Deliv;
+            const vwapChg = ((l5Vwap - f5Vwap) / f5Vwap) * 100;
+            const wSum = (half * (half + 1)) / 2;
+            const f5Wma = f5.reduce((a, d, i) => a + (i + 1) * d.deliv_qty, 0) / wSum;
+            const l5Wma = l5.reduce((a, d, i) => a + (i + 1) * d.deliv_qty, 0) / wSum;
+            const prev = existingMap[sym];
+            const inTop15 = APP_DATA.mfTop15.some(m => m.symbol === sym);
+            qualifying.push({
+              symbol: sym,
+              name: prev ? prev.name : sym,
+              cap: prev ? prev.cap : 'Other',
+              business: prev ? prev.business : 'NSE Equity',
+              vol_ratio: Number(volRatio.toFixed(2)),
+              wma_ratio: Number((f5Wma > 0 ? l5Wma / f5Wma : 0).toFixed(2)),
+              f5_wma: Math.round(f5Wma),
+              l5_wma: Math.round(l5Wma),
+              f5_avg_vol: Math.round(f5Deliv / half),
+              l5_avg_vol: Math.round(l5Deliv / half),
+              deliv_pct_10: Number(delivPct.toFixed(1)),
+              streak_50_gte: streak50Gte,
+              s50_10: days.filter(d => d.deliv_per > 50).length,
+              s50_l5: l5.filter(d => d.deliv_per > 50).length,
+              s55_10: days.filter(d => d.deliv_per > 55).length,
+              s55_l5: l5.filter(d => d.deliv_per > 55).length,
+              deliv_val_cr: Math.round(delivValCr),
+              p0: Number(p0.toFixed(2)), p5: Number(p5.toFixed(2)), p10: Number(p10.toFixed(2)),
+              f5_chg: Number(f5Chg.toFixed(2)), l5_chg: Number(l5Chg.toFixed(2)), c10_chg: Number(c10Chg.toFixed(2)),
+              f5_vwap: Number(f5Vwap.toFixed(2)), l5_vwap: Number(l5Vwap.toFixed(2)), vwap_chg: Number(vwapChg.toFixed(2)),
+              inTop15MF: inTop15,
+              mfHoldings: prev ? prev.mfHoldings : [],
+              maxMfWeight: prev ? prev.maxMfWeight : 0,
+              mfScorePp: prev ? prev.mfScorePp : null,
+              daily: days.map(d => ({
+                date: d.date,
+                close: Number(d.close.toFixed(2)),
+                avg_price: Number(d.avg_price.toFixed(2)),
+                deliv_qty: Math.round(d.deliv_qty),
+                deliv_per: Number(d.deliv_per.toFixed(1))
+              }))
+            });
+          }
+        });
+
+        qualifying.sort((a, b) => b.vol_ratio - a.vol_ratio);
+        APP_DATA.nseStocks = qualifying;
+        const winLabel = `${recent[0].sortKey} to ${recent[recent.length - 1].sortKey}`;
+        document.getElementById('freshness-label').textContent = `CSV Recalculated (${nDays}d): ${winLabel}`;
+        statusEl.textContent = `Loaded ${qualifying.length} qualifying stocks.`;
+        setActiveTab(state.activeTab);
+        closeRefreshModal();
+        showToast(`Recalculated ${qualifying.length} qualifying NSE stocks from ${nDays} CSV files.`);
+      } catch (err) {
+        statusEl.textContent = 'Error parsing CSVs.';
+        showToast('Could not parse NSE CSV files.');
+      }
+    }
+
+    function copyRefreshPrompt() {
+      const inp = document.getElementById('input-refresh-prompt');
+      const text = inp.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Refresh prompt copied! Paste it in chat.')).catch(() => {
+          inp.select();
+          document.execCommand('copy');
+          showToast('Refresh prompt copied! Paste it in chat.');
+        });
+      } else {
+        inp.select();
+        document.execCommand('copy');
+        showToast('Refresh prompt copied! Paste it in chat.');
+      }
+    }
+
+    // =========================================================================
+    // INIT & EVENT WIRING
+    // =========================================================================
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem('equity_suite_theme');
+        if (saved === 'dark') document.documentElement.classList.add('dark');
+      } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+      });
+
+      // Active Rules Toggle
+      document.getElementById('btn-toggle-rules').addEventListener('click', () => {
+        state.rulesExpanded = !state.rulesExpanded;
+        document.getElementById('rules-body').classList.toggle('hidden', !state.rulesExpanded);
+        document.getElementById('rules-chevron').textContent = state.rulesExpanded ? 'Hide' : 'Show';
+      });
+
+      // NSE Filters
+      document.querySelectorAll('#nse-cap-filters .cap-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.nseCap = btn.dataset.cap;
+          document.querySelectorAll('#nse-cap-filters .cap-pill').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'cap-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+              : 'cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          });
+          renderNSEDelivery();
+        });
+      });
+      document.getElementById('nse-search').addEventListener('input', e => {
+        state.nseSearch = e.target.value;
+        renderNSEDelivery();
+      });
+      document.getElementById('nse-sort').addEventListener('change', e => {
+        state.nseSort = e.target.value;
+        renderNSEDelivery();
+      });
+
+      // MF Filters
+      document.querySelectorAll('#mf-cap-filters .mf-cap-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mfCap = btn.dataset.cap;
+          document.querySelectorAll('#mf-cap-filters .mf-cap-pill').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'mf-cap-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+              : 'mf-cap-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          });
+          renderCurrentMF();
+        });
+      });
+      document.getElementById('mf-search').addEventListener('input', e => {
+        state.mfSearch = e.target.value;
+        renderCurrentMF();
+      });
+      document.getElementById('mf-sort').addEventListener('change', e => {
+        state.mfSort = e.target.value;
+        renderCurrentMF();
+      });
+
+      // Corporate Actions Filters
+      document.querySelectorAll('#corp-scope-filters .corp-scope-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.corpScope = btn.dataset.scope;
+          document.querySelectorAll('#corp-scope-filters .corp-scope-pill').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'corp-scope-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white'
+              : 'corp-scope-pill px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+          });
+          renderCorpActions();
+        });
+      });
+      document.querySelectorAll('#corp-type-filters .corp-type-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.corpType = btn.dataset.type;
+          document.querySelectorAll('#corp-type-filters .corp-type-pill').forEach(b => {
+            const on = b === btn;
+            b.className = on
+              ? 'corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-semibold bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900'
+              : 'corp-type-pill px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          });
+          renderCorpActions();
+        });
+      });
+      document.getElementById('corp-search').addEventListener('input', e => {
+        state.corpSearch = e.target.value;
+        renderCorpActions();
+      });
+
+      // Delegated Stock Row Click -> Deep-Dive Modal
+      document.addEventListener('click', e => {
+        if (e.target.closest('a.mc-link')) return;
+        const row = e.target.closest('tr.stock-row');
+        if (row && row.dataset.symbol) {
+          openStockModal(row.dataset.symbol);
+        }
+      });
+
+      // Modal Close
+      document.getElementById('btn-close-modal').addEventListener('click', closeStockModal);
+      document.getElementById('stock-modal').addEventListener('click', e => {
+        if (e.target.id === 'stock-modal') closeStockModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (state.selectedSymbol) closeStockModal();
+          closeRefreshModal();
+          closeSourceDataModal();
+        }
+      });
+
+      // Refresh Data Button & Modal Controls
+      document.getElementById('btn-refresh-data').addEventListener('click', handleRefreshClick);
+      document.getElementById('btn-close-refresh-modal').addEventListener('click', closeRefreshModal);
+      document.getElementById('refresh-modal').addEventListener('click', e => {
+        if (e.target.id === 'refresh-modal') closeRefreshModal();
+      });
+      document.getElementById('input-nse-csvs').addEventListener('change', e => {
+        handleNseCsvUpload(e.target.files);
+        e.target.value = '';
+      });
+      document.getElementById('btn-fetch-feed').addEventListener('click', () => {
+        fetchFromFeedUrl(document.getElementById('input-feed-url').value.trim(), false);
+      });
+      document.getElementById('btn-copy-prompt').addEventListener('click', copyRefreshPrompt);
+
+      // Source Data Button & Modal Controls
+      document.getElementById('btn-open-source-data').addEventListener('click', openSourceDataModal);
+      document.getElementById('btn-close-source-modal').addEventListener('click', closeSourceDataModal);
+      document.getElementById('source-data-modal').addEventListener('click', e => {
+        if (e.target.id === 'source-data-modal') closeSourceDataModal();
+      });
+
+      // Source Data Section Downloads & Date Picker
+      document.getElementById('btn-dl-nse-daily').addEventListener('click', downloadNseDailyCSV);
+      document.getElementById('btn-dl-full-json').addEventListener('click', downloadFullJSON);
+      document.getElementById('btn-dl-cross-csv').addEventListener('click', downloadCrossMatchCSV);
+      document.getElementById('btn-dl-nse-csv').addEventListener('click', downloadNseSummaryCSV);
+      document.getElementById('btn-dl-mf-csv').addEventListener('click', downloadMfTop15CSV);
+      document.getElementById('input-nse-date').addEventListener('change', e => {
+        const val = e.target.value;
+        if (!val) return;
+        const [yyyy, mm, dd] = val.split('-');
+        const link = document.getElementById('link-custom-nse-date');
+        link.href = `https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_${dd}${mm}${yyyy}.csv`;
+      });
+
+      // Export & Import
+      document.getElementById('btn-export-csv').addEventListener('click', exportActiveCSV);
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        handleImportJSON(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Theme Toggle
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('equity_suite_theme', isDark() ? 'dark' : 'light');
+        } catch (e) {}
+        if (state.activeTab === 'nse_delivery') renderNSEDelivery();
+        if (state.activeTab === 'current_mf') renderCurrentMF();
+        if (state.selectedSymbol) openStockModal(state.selectedSymbol);
+      });
+
+      // Initial render
+      setActiveTab('cross_match');
+      lucide.createIcons();
+
+      // Auto-load latest GitHub Actions snapshot on launch when hosted
+      if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+        fetchFromRelativeFeed('./data/latest_data.json?t=' + Date.now(), true);
+      }
+    });
+  </script>
+  <script>
+    (function registerInlineManifest() {
+      try {
+        var manifest = {
+          name: 'India Equity Reports',
+          short_name: 'India Equity',
+          description: 'Current MF Analysis, NSE Delivery Position Analysis, MF vs Delivery Position Report & Corporate Actions',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#4f46e5',
+          icons: [
+            {
+              src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Crect x='96' y='288' width='68' height='128' rx='18' fill='%23c7d2fe'/%3E%3Crect x='222' y='204' width='68' height='212' rx='18' fill='%23ffffff'/%3E%3Crect x='348' y='116' width='68' height='300' rx='18' fill='%2334d399'/%3E%3C/svg%3E",
+              sizes: '512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        var blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        var link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
